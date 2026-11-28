@@ -52,6 +52,7 @@ class MensajeServiceTest {
                         chatTiempoRealService
                 );
 
+        lenient().when(mensajeRepository.contarVisible(anyLong(), anyInt())).thenReturn(1L);
         solicitud = new SolicitudServicio();
         solicitud.setId(1L);
         solicitud.setClienteId(10);
@@ -63,6 +64,7 @@ class MensajeServiceTest {
         conversacion = new Conversacion();
         conversacion.setId(1L);
         conversacion.setSolicitud(solicitud);
+        lenient().when(conversacionRepository.bloquearPorId(1L)).thenReturn(Optional.of(conversacion));
     }
 
     @Test
@@ -211,7 +213,7 @@ class MensajeServiceTest {
 
         when(
                 mensajeRepository
-                        .findByConversacionIdOrderByFechaEnvioAsc(1L)
+                        .visibles(1L, 10)
         ).thenReturn(
                 List.of(
                         mensajeUno,
@@ -251,7 +253,7 @@ class MensajeServiceTest {
 
         when(
                 mensajeRepository
-                        .findByConversacionIdOrderByFechaEnvioAsc(1L)
+                        .visibles(1L, 10)
         ).thenReturn(List.of());
 
         List<MensajeSalida> resultado =
@@ -367,7 +369,7 @@ class MensajeServiceTest {
         Mensaje historico = crearMensaje(1L, 20, "Anterior");
         historico.setTipo(null);
         when(conversacionRepository.findById(1L)).thenReturn(Optional.of(conversacion));
-        when(mensajeRepository.findByConversacionIdOrderByFechaEnvioAsc(1L)).thenReturn(List.of(historico));
+        when(mensajeRepository.visibles(1L, 10)).thenReturn(List.of(historico));
         assertEquals(com.connectaoficios.api.enums.TipoMensaje.TEXT,
                 mensajeService.obtenerPorConversacion(1L, 10).get(0).getTipo());
     }

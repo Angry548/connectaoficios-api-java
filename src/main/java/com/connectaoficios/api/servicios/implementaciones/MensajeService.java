@@ -35,6 +35,8 @@ public class MensajeService implements IMensajeService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private ExpoPushService expoPushService;
     @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private EnlaceMensajeService enlaces;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.connectaoficios.api.servicios.interfaces.INotificacionService notificaciones;
 
     public MensajeService(
@@ -64,6 +66,10 @@ public class MensajeService implements IMensajeService {
                 remitenteId
         );
 
+        // Serializar la asignaci?n de ID con el marcador de vaciado del chat.
+        conversacion = conversacionRepository.bloquearPorId(conversacion.getId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Conversacion no encontrada"));
+
         Mensaje mensaje =
                 new Mensaje();
 
@@ -89,6 +95,8 @@ public class MensajeService implements IMensajeService {
                 mensajeRepository.save(
                         mensaje
                 );
+
+        if (enlaces != null) enlaces.guardar(mensajeGuardado);
 
         MensajeSalida salida =
                 convertirASalida(
@@ -139,9 +147,7 @@ public class MensajeService implements IMensajeService {
 
         List<Mensaje> mensajes =
                 mensajeRepository
-                        .findByConversacionIdOrderByFechaEnvioAsc(
-                                conversacionId
-                        );
+                        .visibles(conversacionId, usuarioId);
 
         List<MensajeSalida> salida =
                 new ArrayList<>();
@@ -202,13 +208,14 @@ public class MensajeService implements IMensajeService {
 
         Page<MensajeSalida> resultado =
                 mensajeRepository
-                        .buscarConFiltros(
+                        .buscarVisibles(
                                 filtro.getConversacionId(),
                                 filtro.getRemitenteId(),
                                 filtro.getLeido(),
                                 texto,
                                 filtro.getFechaDesde(),
                                 filtro.getFechaHasta(),
+                                usuarioId,
                                 pageable
                         )
                         .map(this::convertirASalida);
@@ -238,6 +245,8 @@ public class MensajeService implements IMensajeService {
                 mensaje.getConversacion(),
                 usuarioId
         );
+
+        if (mensajeRepository.contarVisible(mensajeId, usuarioId) == 0) throw new RecursoNoEncontradoException("Mensaje no encontrado");
 
         if (usuarioId.equals(
                 mensaje.getRemitenteId()
@@ -280,10 +289,7 @@ public class MensajeService implements IMensajeService {
         );
 
         return mensajeRepository
-                .countByConversacionIdAndLeidoFalseAndRemitenteIdNot(
-                        conversacionId,
-                        usuarioId
-                );
+                .contarNoLeidosVisibles(conversacionId, usuarioId);
     }
 
     @Override
@@ -425,7 +431,12 @@ public class MensajeService implements IMensajeService {
         );
         salida.setTipo(mensaje.getTipo() == null
                 ? com.connectaoficios.api.enums.TipoMensaje.TEXT : mensaje.getTipo());
-        salida.setAdjuntos(mensaje.getAdjuntos().stream().map(AdjuntoChatService::dto).toList());
+        salida.setReenviado(mensaje.isReenviado());
+        salida.setEliminadoParaTodos(mensaje.isEliminadoParaTodos());
+        if (!mensaje.isEliminadoParaTodos()) {
+            salida.setAdjuntos(mensaje.getAdjuntos().stream().map(AdjuntoChatService::dto).toList());
+            salida.setReacciones(mensaje.getReacciones().stream().map(ReaccionMensajeService::salida).toList());
+        } else { salida.setContenido(null); }
 
         salida.setFechaEnvio(
                 mensaje.getFechaEnvio()

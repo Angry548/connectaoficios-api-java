@@ -19,6 +19,7 @@ public class ExpoPushService {
  @org.springframework.beans.factory.annotation.Autowired
  public ExpoPushService(IDispositivoPushRepository repo,ObjectMapper json,org.springframework.transaction.PlatformTransactionManager tm){this(repo,json,tm,HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build());}
  ExpoPushService(IDispositivoPushRepository repo,ObjectMapper json,org.springframework.transaction.PlatformTransactionManager tm,HttpClient client){this.repo=repo;this.json=json;this.client=client;this.tx=new TransactionTemplate(tm);this.tx.setPropagationBehavior(org.springframework.transaction.TransactionDefinition.PROPAGATION_REQUIRES_NEW);}
+ @org.springframework.scheduling.annotation.Async("chatPushExecutor")
  public void enviar(Integer receptor, MensajeSalida mensaje){
   var dispositivos=tx.execute(status -> repo.findByUsuarioIdAndActivoTrue(receptor));
   if(dispositivos==null)return;

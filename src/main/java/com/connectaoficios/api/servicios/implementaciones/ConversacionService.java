@@ -192,7 +192,7 @@ public class ConversacionService implements IConversacionService {
         Map<Long, Long> noLeidos = new HashMap<>();
         if (!conversaciones.isEmpty() && mensajes != null) {
             var ids = conversaciones.stream().map(Conversacion::getId).toList();
-            mensajes.ultimosPorConversacion(ids).forEach(m -> ultimos.put(m.getConversacion().getId(), m));
+            mensajes.ultimosPorConversacion(ids, usuarioId).forEach(m -> ultimos.put(m.getConversacion().getId(), m));
             mensajes.contarNoLeidosPorConversacion(ids, usuarioId).forEach(row -> noLeidos.put((Long) row[0], (Long) row[1]));
         }
         Map<Long, java.util.List<com.connectaoficios.api.dtos.mensaje.AdjuntoSalida>> adjuntosPorMensaje = new HashMap<>();
@@ -207,10 +207,10 @@ public class ConversacionService implements IConversacionService {
             dto.setNoLeidos(noLeidos.getOrDefault(c.getId(), 0L));
             if (m != null) {
                 var ultimo = new com.connectaoficios.api.dtos.mensaje.MensajeSalida();
-                ultimo.setId(m.getId()); ultimo.setConversacionId(c.getId()); ultimo.setRemitenteId(m.getRemitenteId());
-                ultimo.setContenido(m.getContenido()); ultimo.setFechaEnvio(m.getFechaEnvio()); ultimo.setLeido(m.getLeido());
+                ultimo.setId(m.getId()); ultimo.setConversacionId(c.getId()); ultimo.setRemitenteId(m.getRemitenteId()); ultimo.setReenviado(m.isReenviado());
+                ultimo.setEliminadoParaTodos(m.isEliminadoParaTodos()); ultimo.setContenido(m.isEliminadoParaTodos() ? null : m.getContenido()); ultimo.setFechaEnvio(m.getFechaEnvio()); ultimo.setLeido(m.getLeido());
                 ultimo.setTipo(m.getTipo() == null ? com.connectaoficios.api.enums.TipoMensaje.TEXT : m.getTipo());
-                ultimo.setAdjuntos(adjuntosPorMensaje.getOrDefault(m.getId(), List.of()));
+                if (!m.isEliminadoParaTodos()) ultimo.setAdjuntos(adjuntosPorMensaje.getOrDefault(m.getId(), List.of()));
                 dto.setUltimoMensaje(ultimo);
             }
             return dto;

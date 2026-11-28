@@ -18,6 +18,13 @@ public class ChatTiempoRealService
     }
 
     @Override
+    public void publicarReaccion(Long conversacionId, Long mensajeId, Integer usuarioId, String emojiCodigo) {
+        messagingTemplate.convertAndSend("/topic/conversaciones/" + conversacionId + "/reacciones",
+                new EventoReaccion("REACCION_ACTUALIZADA", mensajeId, usuarioId, emojiCodigo));
+    }
+    public record EventoReaccion(String tipo, Long mensajeId, Integer usuarioId, String emojiCodigo) {}
+
+    @Override
     public void publicarMensaje(
             MensajeSalida mensaje
     ) {

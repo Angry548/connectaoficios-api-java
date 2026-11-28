@@ -15,7 +15,7 @@ class AdjuntoChatServiceTest {
  IChatTiempoRealService broker=mock(IChatTiempoRealService.class); ExpoPushService push=mock(ExpoPushService.class); INotificacionService avisos=mock(INotificacionService.class);
  AdjuntoChatService service=new AdjuntoChatService(conversaciones,mensajes,adjuntos,new ValidadorAdjunto(5242880),almacen,broker,push,avisos);
  Conversacion c; MockMultipartFile archivo=new MockMultipartFile("archivo","a.pdf","application/pdf","%PDF-123456789".getBytes());
- @BeforeEach void init(){c=new Conversacion();c.setId(1L);c.setClienteId(10);c.setTrabajadorId(20);when(conversaciones.findById(1L)).thenReturn(Optional.of(c));}
+ @BeforeEach void init(){c=new Conversacion();c.setId(1L);c.setClienteId(10);c.setTrabajadorId(20);when(conversaciones.findById(1L)).thenReturn(Optional.of(c));lenient().when(conversaciones.bloquearPorId(1L)).thenReturn(Optional.of(c));}
  @Test void ajenoRechazado(){assertThrows(RuntimeException.class,()->service.enviar(1L,30,TipoMensaje.DOCUMENT,archivo));verifyNoInteractions(almacen,mensajes,adjuntos,broker,push);}
  @Test void participanteYRollback(){
   when(almacen.nuevaReferencia()).thenReturn("ref");when(mensajes.save(any())).thenAnswer(i->{Mensaje m=i.getArgument(0);m.setId(4L);return m;});when(adjuntos.save(any())).thenAnswer(i->{AdjuntoMensaje a=i.getArgument(0);a.setId(7L);return a;});
@@ -39,4 +39,19 @@ class AdjuntoChatServiceTest {
   TransactionSynchronizationManager.initSynchronization();try{service.enviar(1L,10,TipoMensaje.DOCUMENT,archivo);assertDoesNotThrow(()->TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit));verify(mensajes).save(any());verify(adjuntos).save(argThat(a->a.getMensaje().getConversacion().getId().equals(1L)));}finally{TransactionSynchronizationManager.clearSynchronization();}
  }
  @Test void falloDePersistenciaCompensaAlRollback(){when(almacen.nuevaReferencia()).thenReturn("ref");when(mensajes.save(any())).thenThrow(new IllegalStateException("fallo"));TransactionSynchronizationManager.initSynchronization();try{assertThrows(IllegalStateException.class,()->service.enviar(1L,10,TipoMensaje.DOCUMENT,archivo));TransactionSynchronizationManager.getSynchronizations().forEach(x->x.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));verify(almacen).eliminar("ref");verifyNoInteractions(broker,push);}finally{TransactionSynchronizationManager.clearSynchronization();}}
+ @Test void variasImagenesFormanUnSoloMensajeConCaption(){
+  byte[] png={(byte)137,80,78,71,13,10,26,10,0,0,0,0};
+  var imagen=new MockMultipartFile("archivos","foto.png","image/png",png);
+  when(almacen.nuevaReferencia()).thenReturn("ref1","ref2");
+  when(mensajes.save(any())).thenAnswer(inv->{Mensaje m=inv.getArgument(0);m.setId(4L);return m;});
+  when(adjuntos.save(any())).thenAnswer(inv->{AdjuntoMensaje a=inv.getArgument(0);a.setId(7L);return a;});
+  TransactionSynchronizationManager.initSynchronization();try{
+   var dto=service.enviarMultiples(1L,10,TipoMensaje.IMAGE,List.of(imagen,imagen),"  comentario  ");
+   assertEquals("comentario",dto.getContenido());assertEquals(2,dto.getAdjuntos().size());
+   verify(mensajes,times(1)).save(any());verify(adjuntos,times(2)).save(any());
+   TransactionSynchronizationManager.getSynchronizations().forEach(x->x.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
+   verify(almacen).eliminar("ref1");verify(almacen).eliminar("ref2");
+  }finally{TransactionSynchronizationManager.clearSynchronization();}
+ }
+ @Test void adjuntoDeMensajeEliminadoNoEsDescargable(){var m=new Mensaje();m.setConversacion(c);m.setEliminadoParaTodos(true);var a=new AdjuntoMensaje();a.setMensaje(m);when(adjuntos.findById(1L)).thenReturn(Optional.of(a));assertThrows(RuntimeException.class,()->service.acceso(1L,10));verifyNoInteractions(almacen);}
 }

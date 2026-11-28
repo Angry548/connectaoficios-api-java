@@ -16,6 +16,10 @@ import java.util.Optional;
 public interface IConversacionRepository
         extends JpaRepository<Conversacion, Long> {
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from Conversacion c where c.id=:id")
+    Optional<Conversacion> bloquearPorId(@Param("id") Long id);
+
     @Query("select c.id from Conversacion c where c.clienteId = :usuarioId or c.trabajadorId = :usuarioId")
     java.util.List<Long> idsDelParticipante(@Param("usuarioId") Integer usuarioId);
 
@@ -38,7 +42,9 @@ public interface IConversacionRepository
               and (:fechaDesde is null or c.fechaCreacion >= :fechaDesde)
               and (:fechaHasta is null or c.fechaCreacion <= :fechaHasta)
               and (:puedeEnviarMensajes is null or :puedeEnviarMensajes = true)
-            order by coalesce((select max(m.fechaEnvio) from Mensaje m where m.conversacion = c), c.fechaCreacion) desc, c.id desc
+            order by coalesce((select max(m.fechaEnvio) from Mensaje m where m.conversacion = c
+                and not exists (select o.id from MensajeOculto o where o.mensaje=m and o.usuarioId=:usuarioId)
+                and not exists (select e.id from EstadoChatUsuario e where e.conversacion=c and e.usuarioId=:usuarioId and m.id<=e.ocultarHastaMensajeId)), c.fechaCreacion) desc, c.id desc
             """, countQuery = """
             select count(c) from Conversacion c
             where (c.clienteId = :usuarioId or c.trabajadorId = :usuarioId)

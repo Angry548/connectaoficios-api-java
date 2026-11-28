@@ -9,6 +9,8 @@ import java.time.LocalDateTime;
 @Setter
 public class MensajeSalida {
 
+    private boolean eliminadoParaTodos;
+    private boolean reenviado;
     private Long id;
     private Long conversacionId;
     private Integer remitenteId;
@@ -16,5 +18,6 @@ public class MensajeSalida {
     private com.connectaoficios.api.enums.TipoMensaje tipo;
     private LocalDateTime fechaEnvio;
     private Boolean leido;
+    private java.util.List<ReaccionSalida> reacciones = java.util.List.of();
     private java.util.List<AdjuntoSalida> adjuntos = java.util.List.of();
 }

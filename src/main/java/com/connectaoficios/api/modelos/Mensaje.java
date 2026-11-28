@@ -24,8 +24,22 @@ public class Mensaje {
     )
     private Conversacion conversacion;
 
+    @org.hibernate.annotations.BatchSize(size = 50)
     @OneToMany(mappedBy = "mensaje", cascade = CascadeType.ALL)
     private java.util.List<AdjuntoMensaje> adjuntos = new java.util.ArrayList<>();
+
+    @org.hibernate.annotations.BatchSize(size = 50)
+    @OneToMany(mappedBy = "mensaje")
+    private java.util.List<MensajeReaccion> reacciones = new java.util.ArrayList<>();
+
+    @Column(name = "eliminado_para_todos", nullable = false)
+    private boolean eliminadoParaTodos = false;
+
+    @Column(name = "fecha_eliminacion")
+    private LocalDateTime fechaEliminacion;
+
+    @Column(name = "reenviado", nullable = false)
+    private boolean reenviado = false;
 
     @Column(name = "remitente_id", nullable = false)
     private Integer remitenteId;

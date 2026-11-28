@@ -21,13 +21,14 @@ public class AlmacenChatService {
   try{return cliente().privateDownload(referencia,"",ObjectUtils.asMap("resource_type","raw","type","authenticated","expires_at",Instant.now().plusSeconds(120).getEpochSecond(),"attachment",false));}
   catch(Exception e){throw new ReglaNegocioException("No se pudo obtener el adjunto");}
  }
- public byte[] descargar(String referencia){
+ public byte[] descargar(String referencia,long tamanoEsperado){
+  if(tamanoEsperado<1 || tamanoEsperado>=Integer.MAX_VALUE)throw new ReglaNegocioException("Tamano de adjunto invalido");
   try {
    var request=java.net.http.HttpRequest.newBuilder(java.net.URI.create(urlTemporal(referencia))).timeout(java.time.Duration.ofSeconds(15)).GET().build();
    var response=java.net.http.HttpClient.newHttpClient().send(request,java.net.http.HttpResponse.BodyHandlers.ofInputStream());
    try(var body=response.body()) {
     if(response.statusCode()!=200)throw new IllegalStateException();
-    byte[] bytes=body.readNBytes(5242881);if(bytes.length>5242880)throw new IllegalStateException();return bytes;
+    byte[] bytes=body.readNBytes((int)tamanoEsperado+1);if(bytes.length!=tamanoEsperado)throw new IllegalStateException();return bytes;
    }
   }catch(InterruptedException e){Thread.currentThread().interrupt();throw new ReglaNegocioException("No se pudo descargar el adjunto");}
    catch(Exception e){throw new ReglaNegocioException("No se pudo descargar el adjunto");}
