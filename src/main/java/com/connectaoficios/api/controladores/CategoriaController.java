@@ -29,9 +29,7 @@ public class CategoriaController {
     }
 
     @PostMapping
-    @PreAuthorize(
-            "hasAnyRole('ADMINISTRADOR', 'ADMINISTRADORPRINCIPAL')"
-    )
+    @PreAuthorize("hasRole('ADMINISTRADORPRINCIPAL')")
     public ResponseEntity<CategoriaSalida> guardar(
             @Valid @RequestBody CategoriaGuardar categoriaGuardar
     ) {
@@ -133,9 +131,7 @@ public class CategoriaController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize(
-            "hasAnyRole('ADMINISTRADOR', 'ADMINISTRADORPRINCIPAL')"
-    )
+    @PreAuthorize("hasRole('ADMINISTRADORPRINCIPAL')")
     public ResponseEntity<CategoriaSalida> modificar(
             @PathVariable Long id,
             @Valid @RequestBody CategoriaModificar categoriaModificar
@@ -153,9 +149,7 @@ public class CategoriaController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize(
-            "hasAnyRole('ADMINISTRADOR', 'ADMINISTRADORPRINCIPAL')"
-    )
+    @PreAuthorize("hasRole('ADMINISTRADORPRINCIPAL')")
     public ResponseEntity<Void> eliminar(
             @PathVariable Long id
     ) {
@@ -167,5 +161,11 @@ public class CategoriaController {
         return ResponseEntity
                 .noContent()
                 .build();
+    }
+
+    @PatchMapping("/{id}/activar")
+    @PreAuthorize("hasRole('ADMINISTRADORPRINCIPAL')")
+    public ResponseEntity<CategoriaSalida> activar(@PathVariable Long id) {
+        return ResponseEntity.ok(categoriaService.activar(id));
     }
 }

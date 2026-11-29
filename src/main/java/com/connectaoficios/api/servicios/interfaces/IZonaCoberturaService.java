@@ -22,6 +22,8 @@ public interface IZonaCoberturaService {
 
     void eliminar(Long id);
 
+    ZonaCoberturaSalida activar(Long id);
+
     ZonaCoberturaSalida obtenerPorId(Long id);
 
     List<ZonaCoberturaSalida> listar();

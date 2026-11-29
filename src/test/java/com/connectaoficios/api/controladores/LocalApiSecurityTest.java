@@ -162,6 +162,50 @@ class LocalApiSecurityTest {
         enviar("GET", "/api/promociones/" + promocion, trabajador, null)
                 .andExpect(status().isOk()).andExpect(jsonPath("$.estado").value("ACTIVA"));
     }
+    @Test void hu05CategoriasSeguridadYReactivacion() throws Exception {
+        String principal = tokenRol(1, "AdministradorPrincipal"), admin = tokenRol(2, "Administrador");
+        String ruta = "/api/categorias";
+        String body = "{\"nombre\":\"HU05 electricidad\",\"descripcion\":\"Historico\"}";
+        long registro = id(enviar("POST", ruta, principal, body).andExpect(status().isCreated()), "id");
+        enviar("GET", ruta + "/todas", admin, null).andExpect(status().isOk());
+        enviar("PUT", ruta + "/" + registro, principal, "{\"descripcion\":\"Editada\"}")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.descripcion").value("Editada"));
+        enviar("POST", ruta, admin, body).andExpect(status().isForbidden());
+        enviar("PUT", ruta + "/" + registro, admin, body).andExpect(status().isForbidden());
+        enviar("DELETE", ruta + "/" + registro, admin, null).andExpect(status().isForbidden());
+        enviar("PATCH", ruta + "/" + registro + "/activar", admin, null).andExpect(status().isForbidden());
+        enviar("DELETE", ruta + "/" + registro, principal, null).andExpect(status().isNoContent());
+        org.junit.jupiter.api.Assertions.assertFalse(categorias.findById(registro).orElseThrow().getActivo());
+        enviar("POST", ruta, principal, body).andExpect(status().isBadRequest());
+        enviar("PATCH", ruta + "/" + registro + "/activar", principal, null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(registro)).andExpect(jsonPath("$.activo").value(true))
+                .andExpect(jsonPath("$.descripcion").value("Editada"));
+        enviar("PATCH", ruta + "/" + registro + "/activar", principal, null).andExpect(status().isOk());
+        enviar("PATCH", ruta + "/999999999/activar", principal, null).andExpect(status().isNotFound());
+    }
+
+    @Test void hu05ZonasSeguridadYReactivacion() throws Exception {
+        String principal = tokenRol(1, "AdministradorPrincipal"), admin = tokenRol(2, "Administrador");
+        String ruta = "/api/zonas-cobertura";
+        String body = "{\"departamento\":\"HU05\",\"municipio\":\"Municipio\",\"localidad\":\"Historico\"}";
+        long registro = id(enviar("POST", ruta, principal, body).andExpect(status().isCreated()), "id");
+        enviar("GET", ruta + "/todas", admin, null).andExpect(status().isOk());
+        enviar("PUT", ruta + "/" + registro, principal, "{\"localidad\":\"Editada\"}")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.localidad").value("Editada"));
+        enviar("POST", ruta, admin, body).andExpect(status().isForbidden());
+        enviar("PUT", ruta + "/" + registro, admin, body).andExpect(status().isForbidden());
+        enviar("DELETE", ruta + "/" + registro, admin, null).andExpect(status().isForbidden());
+        enviar("PATCH", ruta + "/" + registro + "/activar", admin, null).andExpect(status().isForbidden());
+        enviar("DELETE", ruta + "/" + registro, principal, null).andExpect(status().isNoContent());
+        org.junit.jupiter.api.Assertions.assertFalse(zonas.findById(registro).orElseThrow().getActivo());
+        enviar("POST", ruta, principal, body).andExpect(status().isBadRequest());
+        enviar("PATCH", ruta + "/" + registro + "/activar", principal, null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(registro)).andExpect(jsonPath("$.activo").value(true))
+                .andExpect(jsonPath("$.localidad").value("Editada"));
+        enviar("PATCH", ruta + "/" + registro + "/activar", principal, null).andExpect(status().isOk());
+        enviar("PATCH", ruta + "/999999999/activar", principal, null).andExpect(status().isNotFound());
+    }
+
     String token(String iss, String aud, long seconds, String key) throws Exception {
         var claims = new JWTClaimsSet.Builder().subject("42").issuer(iss).audience(aud)
                 .claim("role", "Cliente").expirationTime(Date.from(Instant.now().plusSeconds(seconds))).build();

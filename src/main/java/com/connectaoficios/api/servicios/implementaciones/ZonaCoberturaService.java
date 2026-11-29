@@ -185,6 +185,14 @@ public class ZonaCoberturaService implements IZonaCoberturaService {
     }
 
     @Override
+    @Transactional
+    public ZonaCoberturaSalida activar(Long id) {
+        ZonaCobertura zona = buscarZona(id);
+        zona.setActivo(true);
+        return convertirASalida(zonaRepository.save(zona));
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public ZonaCoberturaSalida obtenerPorId(
             Long id

@@ -142,6 +142,14 @@ public class CategoriaService implements ICategoriaService {
     }
 
     @Override
+    @Transactional
+    public CategoriaSalida activar(Long id) {
+        Categoria categoria = buscarCategoria(id);
+        categoria.setActivo(true);
+        return convertirASalida(categoriaRepository.save(categoria));
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public CategoriaSalida obtenerPorId(
             Long id
