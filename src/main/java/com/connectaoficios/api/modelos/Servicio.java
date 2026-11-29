@@ -1,9 +1,11 @@
 package com.connectaoficios.api.modelos;
 
 import com.connectaoficios.api.enums.EstadoServicio;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -13,6 +15,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
+@DynamicUpdate
 @Table(name = "servicios")
 public class Servicio {
 
@@ -73,6 +76,22 @@ public class Servicio {
             inverseForeignKey = @ForeignKey(name = "fk_servicio_zona_cobertura")
     )
     private Set<ZonaCobertura> zonasCobertura = new HashSet<>();
+
+    @JsonIgnore
+    @Column(name = "latitud_cobertura", precision = 9, scale = 6)
+    private BigDecimal latitudCobertura;
+
+    @JsonIgnore
+    @Column(name = "longitud_cobertura", precision = 9, scale = 6)
+    private BigDecimal longitudCobertura;
+
+    @JsonIgnore
+    @Column(name = "radio_cobertura_km")
+    private Integer radioCoberturaKm;
+
+    @JsonIgnore
+    @Column(name = "localidad_cobertura", length = 180)
+    private String localidadCobertura;
 
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
     private LocalDateTime fechaCreacion;

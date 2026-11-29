@@ -13,10 +13,27 @@ import org.springframework.stereotype.Repository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface IServicioRepository
         extends JpaRepository<Servicio, Long> {
+
+    @Query("""
+            SELECT DISTINCT s FROM Servicio s
+            JOIN FETCH s.perfilTrabajador
+            LEFT JOIN FETCH s.zonasCobertura
+            WHERE s.id IN :ids AND s.eliminado = false AND s.estado = :estado
+            """)
+    List<Servicio> buscarParaCobertura(@Param("ids") Set<Long> ids, @Param("estado") EstadoServicio estado);
+
+    @Query("""
+            SELECT s FROM Servicio s
+            WHERE s.perfilTrabajador.trabajadorId = :trabajadorId AND s.eliminado = false
+                AND s.radioCoberturaKm IS NOT NULL
+            ORDER BY s.titulo, s.id
+            """)
+    List<Servicio> buscarCoberturasPropias(@Param("trabajadorId") Integer trabajadorId);
 
     Optional<Servicio> findByIdAndEliminadoFalse(
             Long id

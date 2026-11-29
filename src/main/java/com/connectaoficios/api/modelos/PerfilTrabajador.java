@@ -1,9 +1,11 @@
 package com.connectaoficios.api.modelos;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Getter
@@ -48,6 +50,18 @@ public class PerfilTrabajador {
             foreignKey = @ForeignKey(name = "fk_perfil_zona_principal")
     )
     private ZonaCobertura zonaPrincipal;
+
+    @JsonIgnore
+    @Column(name = "latitud_base", precision = 9, scale = 6)
+    private BigDecimal latitudBase;
+
+    @JsonIgnore
+    @Column(name = "longitud_base", precision = 9, scale = 6)
+    private BigDecimal longitudBase;
+
+    @JsonIgnore
+    @Column(name = "radio_cobertura_km")
+    private Integer radioCoberturaKm;
 
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
     private LocalDateTime fechaCreacion;
