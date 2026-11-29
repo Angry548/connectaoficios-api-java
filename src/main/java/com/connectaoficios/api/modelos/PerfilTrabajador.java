@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 
 @Getter
 @Setter
@@ -26,6 +27,15 @@ public class PerfilTrabajador {
 
     @Column(name = "trabajador_id", nullable = false)
     private Integer trabajadorId;
+
+    @Column(nullable = false)
+    private Boolean verificado = false;
+
+    @Column(name = "latitud_aproximada", precision = 9, scale = 6)
+    private BigDecimal latitudAproximada;
+
+    @Column(name = "longitud_aproximada", precision = 9, scale = 6)
+    private BigDecimal longitudAproximada;
 
     @Column(name = "oficio_principal", length = 100)
     private String oficioPrincipal;
@@ -57,6 +67,7 @@ public class PerfilTrabajador {
 
     @PrePersist
     public void prePersist() {
+        validarUbicacionPublica();
         LocalDateTime ahora = LocalDateTime.now();
 
         fechaCreacion = ahora;
@@ -69,6 +80,15 @@ public class PerfilTrabajador {
 
     @PreUpdate
     public void preUpdate() {
+        validarUbicacionPublica();
         fechaActualizacion = LocalDateTime.now();
+    }
+
+    private void validarUbicacionPublica() {
+        if ((latitudAproximada == null) != (longitudAproximada == null)
+                || (latitudAproximada != null && (latitudAproximada.abs().compareTo(BigDecimal.valueOf(90)) > 0
+                || longitudAproximada.abs().compareTo(BigDecimal.valueOf(180)) > 0))) {
+            throw new IllegalArgumentException("La ubicación pública requiere coordenadas válidas y completas");
+        }
     }
 }
