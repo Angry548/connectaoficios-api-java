@@ -63,6 +63,10 @@ public class PerfilTrabajador {
     @Column(name = "radio_cobertura_km")
     private Integer radioCoberturaKm;
 
+    @JsonIgnore
+    @Column(name = "localidad_base", length = 180)
+    private String localidadBase;
+
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
     private LocalDateTime fechaCreacion;
 

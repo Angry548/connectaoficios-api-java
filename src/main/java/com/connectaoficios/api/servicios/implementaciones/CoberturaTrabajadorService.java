@@ -2,11 +2,13 @@ package com.connectaoficios.api.servicios.implementaciones;
 
 import com.connectaoficios.api.enums.EstadoServicio;
 import com.connectaoficios.api.excepciones.RecursoNoEncontradoException;
+import com.connectaoficios.api.excepciones.ReglaNegocioException;
 import com.connectaoficios.api.modelos.PerfilTrabajador;
 import com.connectaoficios.api.modelos.Servicio;
 import com.connectaoficios.api.repositorios.IPerfilTrabajadorRepository;
 import com.connectaoficios.api.repositorios.IReputacionTrabajadorRepository;
 import com.connectaoficios.api.repositorios.IServicioRepository;
+import com.connectaoficios.api.repositorios.IZonaCoberturaRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.stereotype.Service;
@@ -16,14 +18,31 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 @Service
 public class CoberturaTrabajadorService {
+
+    private static final Pattern DATOS_PRIVADOS_LOCALIDAD = Pattern.compile(
+            "(?iu)(?:[+-]?\\d{1,3}\\.\\d{2,}\\s*[,; ]\\s*[+-]?\\d{1,3}\\.\\d{2,})"
+                    + "|(?:^|[,;]\\s*)(?:calle|avenida|pasaje|bulevar|boulevard|carretera|apartamento|lote)\\b"
+                    + "|#\\s*\\d|https?://|@"
+    );
 
     public record UbicacionBase(
             @NotNull @DecimalMin("-90") @DecimalMax("90") @Digits(integer = 3, fraction = 6) BigDecimal latitud,
             @NotNull @DecimalMin("-180") @DecimalMax("180") @Digits(integer = 3, fraction = 6) BigDecimal longitud,
             @NotNull @Min(5) @Max(50) Integer radioKm) {}
+
+    public record UbicacionPerfilGuardar(
+            @NotNull @DecimalMin("-90") @DecimalMax("90") @Digits(integer = 3, fraction = 6) BigDecimal latitud,
+            @NotNull @DecimalMin("-180") @DecimalMax("180") @Digits(integer = 3, fraction = 6) BigDecimal longitud,
+            @NotNull @Min(5) @Max(50) Integer radioKm,
+            boolean sincronizarZonaPrincipal,
+            @Positive Long zonaPrincipalId,
+            @Size(max = 180) String localidad) {}
+
+    public record UbicacionPerfilSalida(BigDecimal latitud, BigDecimal longitud, Integer radioKm, String localidad) {}
 
     public record ConsultaCobertura(
             @NotNull @DecimalMin("-90") @DecimalMax("90") BigDecimal latitud,
@@ -45,22 +64,40 @@ public class CoberturaTrabajadorService {
     private final IPerfilTrabajadorRepository perfiles;
     private final IServicioRepository servicios;
     private final IReputacionTrabajadorRepository reputaciones;
+    private final IZonaCoberturaRepository zonas;
 
     public CoberturaTrabajadorService(IPerfilTrabajadorRepository perfiles, IServicioRepository servicios,
-                                      IReputacionTrabajadorRepository reputaciones) {
+                                      IReputacionTrabajadorRepository reputaciones, IZonaCoberturaRepository zonas) {
         this.perfiles = perfiles;
         this.servicios = servicios;
         this.reputaciones = reputaciones;
+        this.zonas = zonas;
     }
 
     @Transactional(readOnly = true)
-    public UbicacionBase obtener(Integer trabajadorId) {
+    public UbicacionPerfilSalida obtener(Integer trabajadorId) {
         return ubicacion(perfil(trabajadorId));
     }
 
     @Transactional
-    public UbicacionBase guardar(Integer trabajadorId, UbicacionBase datos) {
+    public UbicacionPerfilSalida guardar(Integer trabajadorId, UbicacionPerfilGuardar datos) {
         PerfilTrabajador perfil = perfil(trabajadorId);
+        String localidad = datos.localidad() == null ? null : datos.localidad().trim();
+        if (localidad != null && DATOS_PRIVADOS_LOCALIDAD.matcher(localidad).find()) {
+            throw new ReglaNegocioException("Indica solo la localidad, sin direcciones ni coordenadas");
+        }
+        boolean mismoCentro = perfil.getLatitudBase() != null && perfil.getLongitudBase() != null
+                && perfil.getLatitudBase().compareTo(datos.latitud()) == 0
+                && perfil.getLongitudBase().compareTo(datos.longitud()) == 0;
+        if (localidad != null || !mismoCentro) {
+            perfil.setLocalidadBase(localidad == null || localidad.isEmpty() ? null : localidad);
+        }
+        if (datos.sincronizarZonaPrincipal()) {
+            perfil.setZonaPrincipal(datos.zonaPrincipalId() == null ? null
+                    : zonas.findById(datos.zonaPrincipalId())
+                            .filter(zona -> Boolean.TRUE.equals(zona.getActivo()))
+                            .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la zona principal activa")));
+        }
         perfil.setLatitudBase(datos.latitud());
         perfil.setLongitudBase(datos.longitud());
         perfil.setRadioCoberturaKm(datos.radioKm());
@@ -73,6 +110,7 @@ public class CoberturaTrabajadorService {
         perfil.setLatitudBase(null);
         perfil.setLongitudBase(null);
         perfil.setRadioCoberturaKm(null);
+        perfil.setLocalidadBase(null);
     }
 
     @Transactional(readOnly = true)
@@ -162,7 +200,8 @@ public class CoberturaTrabajadorService {
                 () -> new RecursoNoEncontradoException("No se encontró el perfil del trabajador"));
     }
 
-    private UbicacionBase ubicacion(PerfilTrabajador perfil) {
-        return new UbicacionBase(perfil.getLatitudBase(), perfil.getLongitudBase(), perfil.getRadioCoberturaKm());
+    private UbicacionPerfilSalida ubicacion(PerfilTrabajador perfil) {
+        return new UbicacionPerfilSalida(perfil.getLatitudBase(), perfil.getLongitudBase(),
+                perfil.getRadioCoberturaKm(), perfil.getLocalidadBase());
     }
 }

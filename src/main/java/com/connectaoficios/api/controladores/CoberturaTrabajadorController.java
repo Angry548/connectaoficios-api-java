@@ -25,15 +25,15 @@ public class CoberturaTrabajadorController {
 
     @GetMapping("/mi-ubicacion")
     @PreAuthorize("hasRole('TRABAJADOR')")
-    public ResponseEntity<UbicacionBase> obtener(@AuthenticationPrincipal Jwt jwt) {
+    public ResponseEntity<UbicacionPerfilSalida> obtener(@AuthenticationPrincipal Jwt jwt) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(cobertura.obtener(IdentidadJwt.usuarioId(jwt)));
     }
 
     @PutMapping("/mi-ubicacion")
     @PreAuthorize("hasRole('TRABAJADOR')")
-    public ResponseEntity<UbicacionBase> guardar(@AuthenticationPrincipal Jwt jwt,
-                                                @Valid @RequestBody UbicacionBase datos) {
+    public ResponseEntity<UbicacionPerfilSalida> guardar(@AuthenticationPrincipal Jwt jwt,
+                                                @Valid @RequestBody UbicacionPerfilGuardar datos) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(cobertura.guardar(IdentidadJwt.usuarioId(jwt), datos));
     }

@@ -23,6 +23,8 @@ public class PerfilTrabajadorSalida {
     private String departamento;
     private String municipio;
     private String localidad;
+    private String localidadReferencia;
+    private Integer radioReferenciaKm;
 
     private LocalDateTime fechaCreacion;
     private LocalDateTime fechaActualizacion;

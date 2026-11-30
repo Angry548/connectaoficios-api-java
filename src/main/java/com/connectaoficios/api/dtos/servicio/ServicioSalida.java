@@ -31,6 +31,10 @@ public class ServicioSalida {
 
     private Set<Long> zonasCoberturaIds = new LinkedHashSet<>();
 
+    private String localidadCobertura;
+
+    private Integer radioCoberturaKm;
+
     private LocalDateTime fechaCreacion;
 
     private LocalDateTime fechaActualizacion;

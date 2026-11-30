@@ -445,6 +445,12 @@ public class PerfilTrabajadorService
 
         PerfilTrabajadorSalida salida =
                 new PerfilTrabajadorSalida();
+        boolean tieneBase = perfil.getLatitudBase() != null && perfil.getLongitudBase() != null
+                && perfil.getRadioCoberturaKm() != null;
+        if (tieneBase) {
+            salida.setRadioReferenciaKm(perfil.getRadioCoberturaKm());
+            salida.setLocalidadReferencia(perfil.getLocalidadBase());
+        }
 
         salida.setId(
                 perfil.getId()

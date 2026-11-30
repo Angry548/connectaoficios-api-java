@@ -31,12 +31,18 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 @Service
 public class ServicioService implements IServicioService {
 
     private static final int TAMANIO_MAXIMO_PAGINA = 100;
     private static final int LIMITE_MAXIMO_BUSQUEDA = 20;
+    private static final Pattern DATOS_PRIVADOS_UBICACION = Pattern.compile(
+            "(?iu)(?:[+-]?\\d{1,3}\\.\\d{2,}\\s*[,; ]\\s*[+-]?\\d{1,3}\\.\\d{2,})"
+                    + "|(?:^|[,;]\\s*)(?:calle|avenida|pasaje|bulevar|boulevard|carretera|apartamento|lote)\\b"
+                    + "|#\\s*\\d|https?://|@"
+    );
 
     private final IServicioRepository servicioRepository;
     private final IPerfilTrabajadorRepository perfilTrabajadorRepository;
@@ -693,6 +699,15 @@ public class ServicioService implements IServicioService {
         salida.setZonasCoberturaIds(
                 zonasIds
         );
+
+        if (servicio.getRadioCoberturaKm() != null) {
+            salida.setRadioCoberturaKm(servicio.getRadioCoberturaKm());
+            String localidad = servicio.getLocalidadCobertura();
+            if (localidad != null && !localidad.isBlank()
+                    && !DATOS_PRIVADOS_UBICACION.matcher(localidad.trim()).find()) {
+                salida.setLocalidadCobertura(localidad.trim());
+            }
+        }
 
         return salida;
     }
