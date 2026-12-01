@@ -32,6 +32,13 @@ public class PlanPromocion {
     )
     private BigDecimal precio;
 
+    @Column(name = "porcentaje_comision", nullable = false, precision = 5, scale = 2)
+    private BigDecimal porcentajeComision = new BigDecimal("10.00");
+
+    public ImportesPromocion calcularImportes() {
+        return new ImportesPromocion(precio, porcentajeComision);
+    }
+
     @Column(nullable = false)
     private Boolean activo = true;
 }

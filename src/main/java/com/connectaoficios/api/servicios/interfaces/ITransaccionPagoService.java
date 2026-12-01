@@ -5,6 +5,8 @@ import com.connectaoficios.api.dtos.transaccionpago.TransaccionPagoAprobar;
 import com.connectaoficios.api.dtos.transaccionpago.TransaccionPagoFiltroDTO;
 import com.connectaoficios.api.dtos.transaccionpago.TransaccionPagoGuardar;
 import com.connectaoficios.api.dtos.transaccionpago.TransaccionPagoSalida;
+import com.connectaoficios.api.dtos.transaccionpago.IngresosSimulados;
+import com.connectaoficios.api.dtos.transaccionpago.PagoSimuladoConfirmar;
 import com.connectaoficios.api.enums.EstadoTransaccion;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -54,8 +56,11 @@ public interface ITransaccionPagoService {
 
     TransaccionPagoSalida procesarPagoSimulado(
             Long id,
-            Integer trabajadorId
+            Integer trabajadorId,
+            PagoSimuladoConfirmar confirmacion
     );
+
+    IngresosSimulados ingresosSimulados();
 
     TransaccionPagoSalida rechazar(
             Long id

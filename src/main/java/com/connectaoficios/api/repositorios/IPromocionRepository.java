@@ -11,10 +11,18 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface IPromocionRepository
         extends JpaRepository<Promocion, Long> {
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Promocion p where p.id = :id")
+    Optional<Promocion> bloquearPorId(@Param("id") Long id);
+
+    long countByEstadoAndFechaInicioLessThanEqualAndFechaFinAfter(
+            EstadoPromocion estado, LocalDateTime inicio, LocalDateTime fin);
 
     Page<Promocion> findByEstado(
             EstadoPromocion estado,

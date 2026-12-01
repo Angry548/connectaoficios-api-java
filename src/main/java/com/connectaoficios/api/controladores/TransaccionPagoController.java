@@ -5,7 +5,10 @@ import com.connectaoficios.api.dtos.transaccionpago.TransaccionPagoAprobar;
 import com.connectaoficios.api.dtos.transaccionpago.TransaccionPagoFiltroDTO;
 import com.connectaoficios.api.dtos.transaccionpago.TransaccionPagoGuardar;
 import com.connectaoficios.api.dtos.transaccionpago.TransaccionPagoSalida;
+import com.connectaoficios.api.dtos.transaccionpago.IngresosSimulados;
+import com.connectaoficios.api.dtos.transaccionpago.PagoSimuladoConfirmar;
 import com.connectaoficios.api.enums.EstadoTransaccion;
+import com.connectaoficios.api.enums.MetodoPagoSimulado;
 import com.connectaoficios.api.excepciones.ReglaNegocioException;
 import com.connectaoficios.api.servicios.interfaces.ITransaccionPagoService;
 import jakarta.validation.Valid;
@@ -14,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
@@ -84,6 +88,7 @@ public class TransaccionPagoController {
             @RequestParam(required = false) Long servicioId,
             @RequestParam(required = false) Integer trabajadorId,
             @RequestParam(required = false) EstadoTransaccion estado,
+            @RequestParam(required = false) MetodoPagoSimulado metodo,
             @RequestParam(required = false) String moneda,
             @RequestParam(required = false) String referenciaExterna,
             @RequestParam(required = false) BigDecimal montoMinimo,
@@ -100,6 +105,7 @@ public class TransaccionPagoController {
         filtro.setServicioId(servicioId);
         filtro.setTrabajadorId(trabajadorId);
         filtro.setEstado(estado);
+        filtro.setMetodo(metodo);
         filtro.setMoneda(moneda);
         filtro.setReferenciaExterna(referenciaExterna);
         filtro.setMontoMinimo(montoMinimo);
@@ -118,14 +124,21 @@ public class TransaccionPagoController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole('TRABAJADOR', 'ADMINISTRADOR', 'ADMINISTRADORPRINCIPAL')")
     public ResponseEntity<TransaccionPagoSalida> obtenerPorId(
-            @PathVariable Long id
+            @PathVariable Long id, JwtAuthenticationToken authentication
     ) {
-        return ResponseEntity.ok(
-                transaccionPagoService
-                        .obtenerPorId(id)
-        );
+        var transaccion = transaccionPagoService.obtenerPorId(id);
+        if (!esAdministrador(authentication) && !transaccion.getTrabajadorId().equals(obtenerIdDeUsuario(authentication.getToken()))) {
+            throw new AccessDeniedException("Transacción no autorizada");
+        }
+        return ResponseEntity.ok(transaccion);
+    }
+
+    @GetMapping("/ingresos-simulados")
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'ADMINISTRADORPRINCIPAL')")
+    public IngresosSimulados ingresosSimulados() {
+        return transaccionPagoService.ingresosSimulados();
     }
 
     @GetMapping("/estado/{estado}")
@@ -147,17 +160,15 @@ public class TransaccionPagoController {
     }
 
     @GetMapping("/promocion/{promocionId}")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole('TRABAJADOR', 'ADMINISTRADOR', 'ADMINISTRADORPRINCIPAL')")
     public ResponseEntity<List<TransaccionPagoSalida>>
     obtenerPorPromocion(
-            @PathVariable Long promocionId
+            @PathVariable Long promocionId, JwtAuthenticationToken authentication
     ) {
-        return ResponseEntity.ok(
-                transaccionPagoService
-                        .obtenerPorPromocion(
-                                promocionId
-                        )
-        );
+        var transacciones = transaccionPagoService.obtenerPorPromocion(promocionId);
+        if (esAdministrador(authentication)) return ResponseEntity.ok(transacciones);
+        var trabajadorId = obtenerIdDeUsuario(authentication.getToken());
+        return ResponseEntity.ok(transacciones.stream().filter(t -> trabajadorId.equals(t.getTrabajadorId())).toList());
     }
 
     @GetMapping("/mis-transacciones")
@@ -200,6 +211,7 @@ public class TransaccionPagoController {
     @PreAuthorize("hasRole('TRABAJADOR')")
     public ResponseEntity<TransaccionPagoSalida> procesarPagoSimulado(
             @PathVariable Long id,
+            @Valid @RequestBody PagoSimuladoConfirmar confirmacion,
             JwtAuthenticationToken authentication
     ) {
         Integer trabajadorId =
@@ -211,7 +223,8 @@ public class TransaccionPagoController {
                 transaccionPagoService
                         .procesarPagoSimulado(
                                 id,
-                                trabajadorId
+                                trabajadorId,
+                                confirmacion
                         )
         );
     }
@@ -247,6 +260,11 @@ public class TransaccionPagoController {
                                 trabajadorId
                         )
         );
+    }
+
+    private boolean esAdministrador(JwtAuthenticationToken authentication) {
+        return authentication.getAuthorities().stream().anyMatch(a ->
+                a.getAuthority().equals("ROLE_ADMINISTRADOR") || a.getAuthority().equals("ROLE_ADMINISTRADORPRINCIPAL"));
     }
 
     private Integer obtenerIdDeUsuario(Jwt jwt) {

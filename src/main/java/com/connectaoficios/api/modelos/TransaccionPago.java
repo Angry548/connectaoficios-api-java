@@ -1,9 +1,12 @@
 package com.connectaoficios.api.modelos;
 
 import com.connectaoficios.api.enums.EstadoTransaccion;
+import com.connectaoficios.api.enums.MetodoPagoSimulado;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -36,6 +39,17 @@ public class TransaccionPago {
     )
     private BigDecimal monto;
 
+    @Embedded
+    private ImportesPromocion importes;
+
+    @Column(updatable = false)
+    private Boolean simulada;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "metodo_simulado", length = 25)
+    private MetodoPagoSimulado metodoSimulado;
+
     @Column(nullable = false, length = 10)
     private String moneda;
 
@@ -46,7 +60,7 @@ public class TransaccionPago {
     @Column(nullable = false, length = 20)
     private EstadoTransaccion estado = EstadoTransaccion.PENDIENTE;
 
-    @Column(name = "fecha", nullable = false, updatable = false)
+    @Column(name = "fecha", nullable = false)
     private LocalDateTime fecha;
 
     @PrePersist

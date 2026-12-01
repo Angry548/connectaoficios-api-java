@@ -1,6 +1,8 @@
 package com.connectaoficios.api.dtos.planpromocion;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -35,5 +37,11 @@ public class PlanPromocionModificar {
             inclusive = false,
             message = "El precio debe ser mayor a 0"
     )
+    @Digits(integer = 8, fraction = 2)
     private BigDecimal precio;
+
+    @DecimalMin("0")
+    @DecimalMax("100")
+    @Digits(integer = 3, fraction = 2)
+    private BigDecimal porcentajeComision;
 }

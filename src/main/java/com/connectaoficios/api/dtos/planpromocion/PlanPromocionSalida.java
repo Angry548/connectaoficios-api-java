@@ -19,5 +19,9 @@ public class PlanPromocionSalida {
 
     private BigDecimal precio;
 
+    private BigDecimal porcentajeComision;
+    private BigDecimal importeComision;
+    private BigDecimal total;
+
     private Boolean activo;
 }
