@@ -1,6 +1,7 @@
 package com.connectaoficios.api.dtos.servicio;
 
 import com.connectaoficios.api.enums.EstadoServicio;
+import com.connectaoficios.api.enums.FormaPagoServicio;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Getter;
 import lombok.Setter;
@@ -27,6 +28,8 @@ public class ServicioSalida {
     private BigDecimal tarifaMinima;
 
     private BigDecimal tarifaMaxima;
+
+    private Set<FormaPagoServicio> formasPagoAceptadas;
 
     private EstadoServicio estado;
 

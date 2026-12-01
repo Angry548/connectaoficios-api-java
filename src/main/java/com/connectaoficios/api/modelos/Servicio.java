@@ -1,6 +1,7 @@
 package com.connectaoficios.api.modelos;
 
 import com.connectaoficios.api.enums.EstadoServicio;
+import com.connectaoficios.api.enums.FormaPagoServicio;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -9,6 +10,7 @@ import org.hibernate.annotations.DynamicUpdate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -59,6 +61,19 @@ public class Servicio {
             scale = 2
     )
     private BigDecimal tarifaMaxima;
+
+    @Column(name = "acepta_efectivo", nullable = false)
+    private boolean aceptaEfectivo = true;
+
+    @Column(name = "acepta_transferencia", nullable = false)
+    private boolean aceptaTransferencia;
+
+    public Set<FormaPagoServicio> formasPagoAceptadas() {
+        Set<FormaPagoServicio> formas = EnumSet.noneOf(FormaPagoServicio.class);
+        if (aceptaEfectivo) formas.add(FormaPagoServicio.EFECTIVO);
+        if (aceptaTransferencia) formas.add(FormaPagoServicio.TRANSFERENCIA);
+        return formas;
+    }
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

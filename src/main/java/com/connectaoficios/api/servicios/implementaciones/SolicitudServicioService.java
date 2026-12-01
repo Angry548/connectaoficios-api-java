@@ -8,6 +8,7 @@ import com.connectaoficios.api.dtos.solicitud.SolicitudServicioGuardar;
 import com.connectaoficios.api.dtos.solicitud.SolicitudServicioRespuesta;
 import com.connectaoficios.api.dtos.solicitud.SolicitudServicioRechazar;
 import com.connectaoficios.api.enums.EstadoSolicitud;
+import com.connectaoficios.api.enums.FormaPagoServicio;
 import com.connectaoficios.api.excepciones.RecursoNoEncontradoException;
 import com.connectaoficios.api.excepciones.ReglaNegocioException;
 import com.connectaoficios.api.modelos.Servicio;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -211,9 +213,8 @@ public class SolicitudServicioService implements ISolicitudServicioService {
     private SolicitudServicioRespuesta guardarEnTransaccion(SolicitudServicioGuardar dto) {
         Servicio servicio =
                 servicioRepository
-                        .findByIdAndEliminadoFalse(
-                                dto.getServicioId()
-                        )
+                        .bloquearPorId(dto.getServicioId())
+                        .filter(actual -> !Boolean.TRUE.equals(actual.getEliminado()))
                         .orElseThrow(() ->
                                 new RecursoNoEncontradoException(
                                         "No se encontró el servicio con ID: "
@@ -221,7 +222,18 @@ public class SolicitudServicioService implements ISolicitudServicioService {
                                 )
                         );
 
-        conversacionPermanenteService.bloquearServicio(servicio.getId());
+        Set<FormaPagoServicio> formasAceptadas = servicio.formasPagoAceptadas();
+        FormaPagoServicio formaPago = dto.getFormaPago();
+        // Las versiones anteriores solo pueden continuar con servicios que aceptan únicamente efectivo.
+        if (formaPago == null && formasAceptadas.equals(Set.of(FormaPagoServicio.EFECTIVO))) {
+            formaPago = FormaPagoServicio.EFECTIVO;
+        }
+        if (formaPago == null) {
+            throw new ReglaNegocioException("Selecciona una forma de pago. Si no aparece el selector, actualiza la aplicación");
+        }
+        if (!formasAceptadas.contains(formaPago)) {
+            throw new ReglaNegocioException("El servicio no acepta la forma de pago seleccionada");
+        }
 
         SolicitudServicio solicitud =
                 new SolicitudServicio();
@@ -229,6 +241,7 @@ public class SolicitudServicioService implements ISolicitudServicioService {
         solicitud.setServicio(
                 servicio
         );
+        solicitud.setFormaPago(formaPago);
 
         solicitud.setClienteId(
                 dto.getClienteId()
@@ -727,6 +740,7 @@ public class SolicitudServicioService implements ISolicitudServicioService {
         respuesta.setIdSolicitud(
                 entidad.getId()
         );
+        respuesta.setFormaPago(entidad.getFormaPago());
         if (entidad.getConversacion() != null) {
             respuesta.setConversacionId(entidad.getConversacion().getId());
         }

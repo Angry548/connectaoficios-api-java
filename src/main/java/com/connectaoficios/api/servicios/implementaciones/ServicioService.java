@@ -9,6 +9,7 @@ import com.connectaoficios.api.dtos.servicio.ServicioGuardar;
 import com.connectaoficios.api.dtos.servicio.ServicioModificar;
 import com.connectaoficios.api.dtos.servicio.ServicioSalida;
 import com.connectaoficios.api.enums.EstadoServicio;
+import com.connectaoficios.api.enums.FormaPagoServicio;
 import com.connectaoficios.api.excepciones.RecursoNoEncontradoException;
 import com.connectaoficios.api.excepciones.ReglaNegocioException;
 import com.connectaoficios.api.geografia.TerritorioSalvador;
@@ -98,6 +99,7 @@ public class ServicioService implements IServicioService {
         servicio.setDescripcion(servicioGuardar.getDescripcion().trim());
         servicio.setTarifaMinima(servicioGuardar.getTarifaMinima());
         servicio.setTarifaMaxima(servicioGuardar.getTarifaMaxima());
+        actualizarFormasPago(servicio, servicioGuardar.getFormasPagoAceptadas());
         servicio.setEstado(EstadoServicio.ACTIVO);
         servicio.setEliminado(false);
         servicio.setZonasCobertura(zonasCobertura);
@@ -177,6 +179,10 @@ public class ServicioService implements IServicioService {
             servicio.setTarifaMaxima(
                     servicioModificar.getTarifaMaxima()
             );
+        }
+
+        if (servicioModificar.getFormasPagoAceptadas() != null) {
+            actualizarFormasPago(servicio, servicioModificar.getFormasPagoAceptadas());
         }
 
         if (servicioModificar.getZonasCoberturaIds() != null) {
@@ -578,6 +584,14 @@ public class ServicioService implements IServicioService {
         return salida;
     }
 
+    private void actualizarFormasPago(Servicio servicio, Set<FormaPagoServicio> formas) {
+        if (formas == null || formas.isEmpty()) {
+            throw new ReglaNegocioException("Selecciona al menos una forma de pago");
+        }
+        servicio.setAceptaEfectivo(formas.contains(FormaPagoServicio.EFECTIVO));
+        servicio.setAceptaTransferencia(formas.contains(FormaPagoServicio.TRANSFERENCIA));
+    }
+
     private PageRequest crearPageable(
             int pagina,
             int tamanio
@@ -752,6 +766,7 @@ public class ServicioService implements IServicioService {
                 new ServicioSalida();
 
         salida.setId(servicio.getId());
+        salida.setFormasPagoAceptadas(servicio.formasPagoAceptadas());
 
         salida.setPerfilTrabajadorId(
                 servicio

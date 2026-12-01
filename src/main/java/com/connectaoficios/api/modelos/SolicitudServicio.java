@@ -1,9 +1,12 @@
 package com.connectaoficios.api.modelos;
 
 import com.connectaoficios.api.enums.EstadoSolicitud;
+import com.connectaoficios.api.enums.FormaPagoServicio;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -52,6 +55,11 @@ public class SolicitudServicio {
             length = 2000
     )
     private String descripcionTrabajo;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "forma_pago", length = 20, updatable = false)
+    private FormaPagoServicio formaPago;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
