@@ -6,6 +6,7 @@ import com.connectaoficios.api.dtos.zona.ZonaCoberturaFiltroDTO;
 import com.connectaoficios.api.dtos.zona.ZonaCoberturaGuardar;
 import com.connectaoficios.api.dtos.zona.ZonaCoberturaModificar;
 import com.connectaoficios.api.dtos.zona.ZonaCoberturaSalida;
+import com.connectaoficios.api.geografia.TerritorioSalvador;
 import com.connectaoficios.api.servicios.interfaces.IZonaCoberturaService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -66,6 +67,12 @@ public class ZonaCoberturaController {
         return ResponseEntity.ok(
                 zonas
         );
+    }
+
+    @GetMapping("/territorios")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<TerritorioSalvador.Catalogo> listarTerritorios() {
+        return ResponseEntity.ok(TerritorioSalvador.catalogo(zonaCoberturaService.listarActivas()));
     }
 
     @GetMapping("/paginadas")

@@ -176,23 +176,15 @@ public class CoberturaTrabajadorService {
         boolean porZona = servicio.getZonasCobertura().stream()
                 .anyMatch(zona -> Boolean.TRUE.equals(zona.getActivo()) && consulta.zonaIds().contains(zona.getId()));
         boolean tieneBase = base.latitud() != null && base.longitud() != null && base.radioKm() != null;
-        double km = tieneBase ? haversine(consulta, base) : Double.POSITIVE_INFINITY;
+        double km = tieneBase ? DistanciaGeografica.haversine(
+                consulta.latitud(), consulta.longitud(), base.latitud(), base.longitud()) : Double.POSITIVE_INFINITY;
         boolean porRadio = tieneBase && km <= base.radioKm();
         boolean directa = porRadio || porZona;
         // Entrega bandas de 5 km, sin coordenadas, rumbo ni distancia exacta.
         boolean cercana = !directa && km <= 50;
-        Integer distancia = tieneBase && (directa || cercana) ? Math.max(5, (int) Math.ceil(km / 5) * 5) : null;
+        Integer distancia = tieneBase && (directa || cercana) ? DistanciaGeografica.bandaSuperior(km) : null;
         return new CoberturaServicio(servicio.getId(), directa, porRadio, porZona, cercana,
                 distancia, distancia != null ? "CENTRO_SERVICIO" : null, reputacion);
-    }
-
-    private double haversine(ConsultaCobertura consulta, UbicacionBase base) {
-        double latCliente = Math.toRadians(consulta.latitud().doubleValue());
-        double latBase = Math.toRadians(base.latitud().doubleValue());
-        double diferenciaLongitud = Math.toRadians(base.longitud().subtract(consulta.longitud()).doubleValue());
-        double a = Math.pow(Math.sin((latBase - latCliente) / 2), 2)
-                + Math.cos(latCliente) * Math.cos(latBase) * Math.pow(Math.sin(diferenciaLongitud / 2), 2);
-        return 6371.0088 * 2 * Math.asin(Math.sqrt(Math.min(1, a)));
     }
 
     private PerfilTrabajador perfil(Integer trabajadorId) {

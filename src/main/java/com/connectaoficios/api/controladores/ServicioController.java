@@ -1,6 +1,7 @@
 package com.connectaoficios.api.controladores;
 
 import com.connectaoficios.api.dtos.comun.PaginaSalida;
+import com.connectaoficios.api.dtos.servicio.MapaServiciosSalida;
 import com.connectaoficios.api.dtos.servicio.ServicioBusquedaSalida;
 import com.connectaoficios.api.dtos.servicio.ServicioCambiarEstado;
 import com.connectaoficios.api.dtos.servicio.ServicioFiltroDTO;
@@ -11,6 +12,7 @@ import com.connectaoficios.api.enums.DiaSemana;
 import com.connectaoficios.api.enums.EstadoServicio;
 import com.connectaoficios.api.servicios.interfaces.IServicioService;
 import jakarta.validation.Valid;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -54,6 +56,12 @@ public class ServicioController {
             @RequestParam(required = false) Long perfilTrabajadorId,
             @RequestParam(required = false) Long categoriaId,
             @RequestParam(required = false) Long zonaId,
+            @RequestParam(required = false) String departamento,
+            @RequestParam(required = false) String distrito,
+            @RequestParam(required = false) BigDecimal calificacionMinima,
+            @RequestParam(required = false) BigDecimal latitud,
+            @RequestParam(required = false) BigDecimal longitud,
+            @RequestParam(required = false) Integer distanciaMaximaKm,
             @RequestParam(required = false) DiaSemana diaSemana,
             @RequestParam(required = false) EstadoServicio estado,
             @RequestParam(required = false) BigDecimal tarifaMinima,
@@ -69,6 +77,12 @@ public class ServicioController {
         filtro.setPerfilTrabajadorId(perfilTrabajadorId);
         filtro.setCategoriaId(categoriaId);
         filtro.setZonaId(zonaId);
+        filtro.setDepartamento(departamento);
+        filtro.setDistrito(distrito);
+        filtro.setCalificacionMinima(calificacionMinima);
+        filtro.setLatitud(latitud);
+        filtro.setLongitud(longitud);
+        filtro.setDistanciaMaximaKm(distanciaMaximaKm);
         filtro.setDiaSemana(diaSemana);
         filtro.setEstado(
                 estado != null
@@ -78,14 +92,16 @@ public class ServicioController {
         filtro.setTarifaMinima(tarifaMinima);
         filtro.setTarifaMaxima(tarifaMaxima);
 
-        return ResponseEntity.ok(
+        PaginaSalida<ServicioSalida> resultado =
                 servicioService
                         .buscarConFiltrosPaginado(
                                 filtro,
                                 page,
                                 size
-                        )
-        );
+                        );
+        return distanciaMaximaKm == null
+                ? ResponseEntity.ok(resultado)
+                : ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(resultado);
     }
 
     @GetMapping("/buscar")
@@ -102,6 +118,14 @@ public class ServicioController {
                                 limit
                         )
         );
+    }
+
+    @GetMapping("/mapa")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<MapaServiciosSalida> listarParaMapa(@ModelAttribute ServicioFiltroDTO filtro) {
+        if (filtro.getEstado() == null) filtro.setEstado(EstadoServicio.ACTIVO);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(servicioService.buscarParaMapa(filtro));
     }
 
     @GetMapping("/trabajador/{perfilTrabajadorId}")
