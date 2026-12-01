@@ -30,7 +30,7 @@ public class ZonaCoberturaController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'ADMINISTRADORPRINCIPAL')")
+    @PreAuthorize("hasRole('ADMINISTRADORPRINCIPAL')")
     public ResponseEntity<ZonaCoberturaSalida> guardar(
             @Valid @RequestBody ZonaCoberturaGuardar zonaGuardar
     ) {
@@ -185,7 +185,7 @@ public class ZonaCoberturaController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'ADMINISTRADORPRINCIPAL')")
+    @PreAuthorize("hasRole('ADMINISTRADORPRINCIPAL')")
     public ResponseEntity<ZonaCoberturaSalida> modificar(
             @PathVariable Long id,
             @Valid @RequestBody ZonaCoberturaModificar zonaModificar
@@ -203,7 +203,7 @@ public class ZonaCoberturaController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'ADMINISTRADORPRINCIPAL')")
+    @PreAuthorize("hasRole('ADMINISTRADORPRINCIPAL')")
     public ResponseEntity<Void> eliminar(
             @PathVariable Long id
     ) {
@@ -215,5 +215,11 @@ public class ZonaCoberturaController {
         return ResponseEntity
                 .noContent()
                 .build();
+    }
+
+    @PatchMapping("/{id}/activar")
+    @PreAuthorize("hasRole('ADMINISTRADORPRINCIPAL')")
+    public ResponseEntity<ZonaCoberturaSalida> activar(@PathVariable Long id) {
+        return ResponseEntity.ok(zonaCoberturaService.activar(id));
     }
 }

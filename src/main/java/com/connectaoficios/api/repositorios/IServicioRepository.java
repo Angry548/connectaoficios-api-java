@@ -35,6 +35,10 @@ public interface IServicioRepository
             """)
     List<Servicio> buscarCoberturasPropias(@Param("trabajadorId") Integer trabajadorId);
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Servicio s where s.id = :id")
+    Optional<Servicio> bloquearPorId(@Param("id") Long id);
+
     Optional<Servicio> findByIdAndEliminadoFalse(
             Long id
     );

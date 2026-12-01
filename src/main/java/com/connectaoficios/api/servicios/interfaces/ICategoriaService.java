@@ -22,6 +22,8 @@ public interface ICategoriaService {
 
     void eliminar(Long id);
 
+    CategoriaSalida activar(Long id);
+
     CategoriaSalida obtenerPorId(Long id);
 
     List<CategoriaSalida> listar();

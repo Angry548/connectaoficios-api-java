@@ -4,7 +4,6 @@ import com.connectaoficios.api.dtos.comun.PaginaSalida;
 import com.connectaoficios.api.dtos.mensaje.MensajeFiltroDTO;
 import com.connectaoficios.api.dtos.mensaje.MensajeGuardar;
 import com.connectaoficios.api.dtos.mensaje.MensajeSalida;
-import com.connectaoficios.api.enums.EstadoSolicitud;
 import com.connectaoficios.api.excepciones.RecursoNoEncontradoException;
 import com.connectaoficios.api.excepciones.ReglaNegocioException;
 import com.connectaoficios.api.modelos.Conversacion;
@@ -33,6 +32,12 @@ public class MensajeService implements IMensajeService {
     private final IMensajeRepository mensajeRepository;
     private final IConversacionRepository conversacionRepository;
     private final IChatTiempoRealService chatTiempoRealService;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ExpoPushService expoPushService;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private EnlaceMensajeService enlaces;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.connectaoficios.api.servicios.interfaces.INotificacionService notificaciones;
 
     public MensajeService(
             IMensajeRepository mensajeRepository,
@@ -61,9 +66,9 @@ public class MensajeService implements IMensajeService {
                 remitenteId
         );
 
-        validarEnvioPermitido(
-                conversacion
-        );
+        // Serializar la asignaci?n de ID con el marcador de vaciado del chat.
+        conversacion = conversacionRepository.bloquearPorId(conversacion.getId())
+                .orElseThrow(() -> new RecursoNoEncontradoException("Conversacion no encontrada"));
 
         Mensaje mensaje =
                 new Mensaje();
@@ -91,14 +96,34 @@ public class MensajeService implements IMensajeService {
                         mensaje
                 );
 
+        if (enlaces != null) enlaces.guardar(mensajeGuardado);
+
         MensajeSalida salida =
                 convertirASalida(
                         mensajeGuardado
                 );
 
-        chatTiempoRealService.publicarMensaje(
-                salida
-        );
+        Integer receptor = remitenteId.equals(conversacion.getSolicitud().getClienteId())
+                ? conversacion.getSolicitud().getTrabajadorId() : conversacion.getSolicitud().getClienteId();
+        if (notificaciones != null) {
+            var aviso = new com.connectaoficios.api.dtos.notificacion.NotificacionGuardar();
+            aviso.setUsuarioDestinoId(receptor); aviso.setTipo("NUEVO_MENSAJE");
+            aviso.setTitulo("Nuevo mensaje"); aviso.setMensaje("Tienes un nuevo mensaje");
+            aviso.setReferenciaId(conversacion.getId()); notificaciones.guardar(aviso);
+        }
+        // El broker solo recibe mensajes de transacciones confirmadas.
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override public void afterCommit() {
+                            try { chatTiempoRealService.publicarMensaje(salida); } catch (RuntimeException ignored) { }
+                            try { if (expoPushService != null) expoPushService.enviar(receptor, salida); } catch (RuntimeException ignored) { }
+                        }
+                    });
+        } else {
+            // Permite el uso directo sin proxy transaccional, por ejemplo en pruebas unitarias.
+            chatTiempoRealService.publicarMensaje(salida);
+        }
 
         return salida;
     }
@@ -122,9 +147,7 @@ public class MensajeService implements IMensajeService {
 
         List<Mensaje> mensajes =
                 mensajeRepository
-                        .findByConversacionIdOrderByFechaEnvioAsc(
-                                conversacionId
-                        );
+                        .visibles(conversacionId, usuarioId);
 
         List<MensajeSalida> salida =
                 new ArrayList<>();
@@ -185,13 +208,14 @@ public class MensajeService implements IMensajeService {
 
         Page<MensajeSalida> resultado =
                 mensajeRepository
-                        .buscarConFiltros(
+                        .buscarVisibles(
                                 filtro.getConversacionId(),
                                 filtro.getRemitenteId(),
                                 filtro.getLeido(),
                                 texto,
                                 filtro.getFechaDesde(),
                                 filtro.getFechaHasta(),
+                                usuarioId,
                                 pageable
                         )
                         .map(this::convertirASalida);
@@ -221,6 +245,8 @@ public class MensajeService implements IMensajeService {
                 mensaje.getConversacion(),
                 usuarioId
         );
+
+        if (mensajeRepository.contarVisible(mensajeId, usuarioId) == 0) throw new RecursoNoEncontradoException("Mensaje no encontrado");
 
         if (usuarioId.equals(
                 mensaje.getRemitenteId()
@@ -263,10 +289,7 @@ public class MensajeService implements IMensajeService {
         );
 
         return mensajeRepository
-                .countByConversacionIdAndLeidoFalseAndRemitenteIdNot(
-                        conversacionId,
-                        usuarioId
-                );
+                .contarNoLeidosVisibles(conversacionId, usuarioId);
     }
 
     @Override
@@ -382,25 +405,6 @@ public class MensajeService implements IMensajeService {
         }
     }
 
-    private void validarEnvioPermitido(
-            Conversacion conversacion
-    ) {
-
-        EstadoSolicitud estado =
-                conversacion
-                        .getSolicitud()
-                        .getEstado();
-
-        if (estado != EstadoSolicitud.ACEPTADA
-                && estado != EstadoSolicitud.EN_PROCESO) {
-
-            throw new ReglaNegocioException(
-                    "No se pueden enviar mensajes porque "
-                            + "la conversación está en modo lectura"
-            );
-        }
-    }
-
     private MensajeSalida convertirASalida(
             Mensaje mensaje
     ) {
@@ -425,6 +429,14 @@ public class MensajeService implements IMensajeService {
         salida.setContenido(
                 mensaje.getContenido()
         );
+        salida.setTipo(mensaje.getTipo() == null
+                ? com.connectaoficios.api.enums.TipoMensaje.TEXT : mensaje.getTipo());
+        salida.setReenviado(mensaje.isReenviado());
+        salida.setEliminadoParaTodos(mensaje.isEliminadoParaTodos());
+        if (!mensaje.isEliminadoParaTodos()) {
+            salida.setAdjuntos(mensaje.getAdjuntos().stream().map(AdjuntoChatService::dto).toList());
+            salida.setReacciones(mensaje.getReacciones().stream().map(ReaccionMensajeService::salida).toList());
+        } else { salida.setContenido(null); }
 
         salida.setFechaEnvio(
                 mensaje.getFechaEnvio()
