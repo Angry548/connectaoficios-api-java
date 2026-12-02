@@ -18,7 +18,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/asistente")
 public class AsistenteController {
-    private static final int MAX_BYTES = 24_000;
+    private static final int MAX_BYTES = ConsultaAsistente.Imagen.MAX_BASE64 + 24_000;
     private final AsistenteService asistente;
     private final ObjectMapper json;
     private final Validator validator;
@@ -44,12 +44,16 @@ public class AsistenteController {
                     .with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,
                           com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
                     .readValue(cuerpo);
+            if (consulta != null && consulta.imagen() == null && cuerpo.length > 24_000) {
+                return error(413, "Consulta demasiado extensa.");
+            }
         } catch (IOException ex) {
             return error(400, "La consulta no tiene el formato esperado.");
         }
 
         if (consulta == null || !validator.validate(consulta).isEmpty()
-                || ((consulta.mensaje() == null || consulta.mensaje().isBlank()) && consulta.visual() == null)) {
+                || ((consulta.mensaje() == null || consulta.mensaje().isBlank())
+                    && consulta.visual() == null && consulta.imagen() == null)) {
             return error(400, "Describe el problema o adjunta un reconocimiento válido.");
         }
         try {
