@@ -1,10 +1,12 @@
 package com.connectaoficios.api.servicios.implementaciones;
 
+import com.connectaoficios.api.dtos.transaccionpago.PagoSimuladoConfirmar;
 import com.connectaoficios.api.dtos.transaccionpago.TransaccionPagoAprobar;
 import com.connectaoficios.api.dtos.transaccionpago.TransaccionPagoGuardar;
 import com.connectaoficios.api.dtos.transaccionpago.TransaccionPagoSalida;
 import com.connectaoficios.api.enums.EstadoPromocion;
 import com.connectaoficios.api.enums.EstadoTransaccion;
+import com.connectaoficios.api.enums.MetodoPagoSimulado;
 import com.connectaoficios.api.excepciones.RecursoNoEncontradoException;
 import com.connectaoficios.api.excepciones.ReglaNegocioException;
 import com.connectaoficios.api.modelos.PlanPromocion;
@@ -454,9 +456,9 @@ class TransaccionPagoServiceTest {
 
         return dto;
     }
- @Test void pagoSimuladoApruebaYActiva(){when(transaccionPagoRepository.findById(1L)).thenReturn(Optional.of(transaccion)); when(transaccionPagoRepository.save(any())).thenAnswer(i->i.getArgument(0)); var r=transaccionPagoService.procesarPagoSimulado(1L,TRABAJADOR_ID); assertEquals(EstadoTransaccion.APROBADA,r.getEstado()); assertTrue(r.getReferenciaExterna().startsWith("SIM-")); verify(promocionService).activar(1L);}
- @Test void pagoSimuladoRechazaAjeno(){when(transaccionPagoRepository.findById(1L)).thenReturn(Optional.of(transaccion)); assertThrows(ReglaNegocioException.class,()->transaccionPagoService.procesarPagoSimulado(1L,OTRO_TRABAJADOR_ID)); verifyNoInteractions(promocionService);}
- @Test void pagoSimuladoRechazaEstadoInvalido(){transaccion.setEstado(EstadoTransaccion.APROBADA); when(transaccionPagoRepository.findById(1L)).thenReturn(Optional.of(transaccion)); assertThrows(ReglaNegocioException.class,()->transaccionPagoService.procesarPagoSimulado(1L,TRABAJADOR_ID)); verifyNoInteractions(promocionService);}
- @Test void pagoSimuladoRechazaPromocionNoPendiente(){promocion.setEstado(EstadoPromocion.CANCELADA); when(transaccionPagoRepository.findById(1L)).thenReturn(Optional.of(transaccion)); assertThrows(ReglaNegocioException.class,()->transaccionPagoService.procesarPagoSimulado(1L,TRABAJADOR_ID)); verifyNoInteractions(promocionService);}
+ @Test void pagoSimuladoApruebaYActiva(){when(transaccionPagoRepository.findById(1L)).thenReturn(Optional.of(transaccion)); when(transaccionPagoRepository.save(any())).thenAnswer(i->i.getArgument(0)); var r=transaccionPagoService.procesarPagoSimulado(1L,TRABAJADOR_ID,new PagoSimuladoConfirmar(MetodoPagoSimulado.STRIPE_SIMULADO, true)); assertEquals(EstadoTransaccion.APROBADA,r.getEstado()); assertTrue(r.getReferenciaExterna().startsWith("SIM-")); verify(promocionService).activar(1L);}
+ @Test void pagoSimuladoRechazaAjeno(){when(transaccionPagoRepository.findById(1L)).thenReturn(Optional.of(transaccion)); assertThrows(ReglaNegocioException.class,()->transaccionPagoService.procesarPagoSimulado(1L,OTRO_TRABAJADOR_ID,new PagoSimuladoConfirmar(MetodoPagoSimulado.STRIPE_SIMULADO, true))); verifyNoInteractions(promocionService);}
+ @Test void pagoSimuladoRechazaEstadoInvalido(){transaccion.setEstado(EstadoTransaccion.APROBADA); when(transaccionPagoRepository.findById(1L)).thenReturn(Optional.of(transaccion)); assertThrows(ReglaNegocioException.class,()->transaccionPagoService.procesarPagoSimulado(1L,TRABAJADOR_ID,new PagoSimuladoConfirmar(MetodoPagoSimulado.STRIPE_SIMULADO, true))); verifyNoInteractions(promocionService);}
+ @Test void pagoSimuladoRechazaPromocionNoPendiente(){promocion.setEstado(EstadoPromocion.CANCELADA); when(transaccionPagoRepository.findById(1L)).thenReturn(Optional.of(transaccion)); assertThrows(ReglaNegocioException.class,()->transaccionPagoService.procesarPagoSimulado(1L,TRABAJADOR_ID,new PagoSimuladoConfirmar(MetodoPagoSimulado.STRIPE_SIMULADO, true))); verifyNoInteractions(promocionService);}
 
 }
