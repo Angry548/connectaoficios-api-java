@@ -1,5 +1,7 @@
 package com.connectaoficios.api.dtos.solicitud;
 
+import com.connectaoficios.api.enums.FormaPagoServicio;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,6 +14,8 @@ import java.time.LocalTime;
 public class SolicitudServicioRespuesta {
 
     private Long idSolicitud;
+
+    private Long conversacionId;
 
     private Long servicioId;
 
@@ -28,6 +32,8 @@ public class SolicitudServicioRespuesta {
     private String direccionServicio;
 
     private String descripcionTrabajo;
+
+    private FormaPagoServicio formaPago;
 
     private String estado;
 

@@ -19,6 +19,18 @@ public class ServicioFiltroDTO {
 
     private Long zonaId;
 
+    private String departamento;
+
+    private String distrito;
+
+    private BigDecimal calificacionMinima;
+
+    private BigDecimal latitud;
+
+    private BigDecimal longitud;
+
+    private Integer distanciaMaximaKm;
+
     private DiaSemana diaSemana;
 
     private EstadoServicio estado;

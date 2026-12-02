@@ -1,0 +1,9 @@
+USE hu06_completo;
+INSERT INTO adjuntos_mensaje (id,mensaje_id,nombre_original,mime_type,tamano_bytes,tipo_adjunto,referencia,fecha_creacion) VALUES (1,1,'foto.jpg','image/jpeg',100,'IMAGEN','local',NOW(6));
+INSERT INTO dispositivos_push (id,usuario_id,token,plataforma,activo,fecha_registro,fecha_actualizacion) VALUES (1,101,'token_sintetico','ANDROID',TRUE,NOW(6),NOW(6));
+INSERT INTO mensaje_reacciones VALUES (1,1,101,'LIKE',NOW(6));
+INSERT INTO mensajes_ocultos_usuario VALUES (1,2,201,NOW(6));
+INSERT INTO estado_chat_usuario VALUES (1,1,201,0,NOW(6));
+INSERT INTO enlaces_mensaje VALUES (1,1,'https://example.test',REPEAT('a',64),NOW(6));
+CREATE TABLE hu06_conteos_antes AS SELECT 'perfiles_trabajador' tabla,COUNT(*) n FROM perfiles_trabajador UNION ALL SELECT 'servicios',COUNT(*) FROM servicios UNION ALL SELECT 'categorias',COUNT(*) FROM categorias UNION ALL SELECT 'zonas_cobertura',COUNT(*) FROM zonas_cobertura UNION ALL SELECT 'servicio_zona_cobertura',COUNT(*) FROM servicio_zona_cobertura UNION ALL SELECT 'resenas',COUNT(*) FROM resenas UNION ALL SELECT 'disponibilidades_servicio',COUNT(*) FROM disponibilidades_servicio UNION ALL SELECT 'solicitudes_servicio',COUNT(*) FROM solicitudes_servicio UNION ALL SELECT 'conversaciones',COUNT(*) FROM conversaciones UNION ALL SELECT 'mensajes',COUNT(*) FROM mensajes UNION ALL SELECT 'adjuntos_mensaje',COUNT(*) FROM adjuntos_mensaje UNION ALL SELECT 'dispositivos_push',COUNT(*) FROM dispositivos_push UNION ALL SELECT 'mensaje_reacciones',COUNT(*) FROM mensaje_reacciones UNION ALL SELECT 'mensajes_ocultos_usuario',COUNT(*) FROM mensajes_ocultos_usuario UNION ALL SELECT 'estado_chat_usuario',COUNT(*) FROM estado_chat_usuario UNION ALL SELECT 'enlaces_mensaje',COUNT(*) FROM enlaces_mensaje;
+SELECT * FROM hu06_conteos_antes ORDER BY tabla;

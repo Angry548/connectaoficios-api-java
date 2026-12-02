@@ -1,6 +1,7 @@
 package com.connectaoficios.api.dtos.transaccionpago;
 
 import com.connectaoficios.api.enums.EstadoTransaccion;
+import com.connectaoficios.api.enums.MetodoPagoSimulado;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,6 +19,7 @@ public class TransaccionPagoFiltroDTO {
     private Integer trabajadorId;
 
     private EstadoTransaccion estado;
+    private MetodoPagoSimulado metodo;
 
     private String moneda;
 

@@ -237,9 +237,11 @@ public class PromocionService implements IPromocionService {
                 plan.getDuracionDias()
         );
 
-        resumen.setCostoTotal(
-                plan.getPrecio()
-        );
+        var importes = plan.calcularImportes();
+        resumen.setPrecioBase(importes.getPrecioBase());
+        resumen.setPorcentajeComision(importes.getPorcentajeComision());
+        resumen.setImporteComision(importes.getImporteComision());
+        resumen.setCostoTotal(importes.getTotal());
 
         return resumen;
     }
@@ -319,6 +321,8 @@ public class PromocionService implements IPromocionService {
         promocion.setPlan(
                 plan
         );
+        promocion.setImportes(plan.calcularImportes());
+        promocion.setDuracionAcordadaDias(plan.getDuracionDias());
 
         promocion.setTrabajadorId(
                 trabajadorId
@@ -369,9 +373,8 @@ public class PromocionService implements IPromocionService {
 
         promocion.setFechaFin(
                 inicio.plusDays(
-                        promocion
-                                .getPlan()
-                                .getDuracionDias()
+                        promocion.getDuracionAcordadaDias() != null
+                                ? promocion.getDuracionAcordadaDias() : promocion.getPlan().getDuracionDias()
                 )
         );
 
@@ -588,6 +591,14 @@ public class PromocionService implements IPromocionService {
         salida.setPlanNombre(
                 promocion.getPlan().getNombre()
         );
+        salida.setDuracionAcordadaDias(promocion.getDuracionAcordadaDias());
+        var importes = promocion.getImportes();
+        if (importes != null) {
+            salida.setPrecioBase(importes.getPrecioBase());
+            salida.setPorcentajeComision(importes.getPorcentajeComision());
+            salida.setImporteComision(importes.getImporteComision());
+            salida.setTotal(importes.getTotal());
+        }
 
         salida.setTrabajadorId(
                 promocion.getTrabajadorId()

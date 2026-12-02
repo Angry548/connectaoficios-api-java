@@ -8,6 +8,7 @@ import com.connectaoficios.api.dtos.perfil.PerfilTrabajadorModificar;
 import com.connectaoficios.api.dtos.perfil.PerfilTrabajadorSalida;
 import com.connectaoficios.api.servicios.interfaces.IPerfilTrabajadorService;
 import jakarta.validation.Valid;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -111,9 +112,8 @@ public class PerfilTrabajadorController {
             @PathVariable Long id
     ) {
 
-        return ResponseEntity.ok(
-                perfilService.obtenerPorId(id)
-        );
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(perfilService.obtenerPorId(id));
     }
 
     @GetMapping("/trabajador/{trabajadorId}")
@@ -121,11 +121,8 @@ public class PerfilTrabajadorController {
             @PathVariable Integer trabajadorId
     ) {
 
-        return ResponseEntity.ok(
-                perfilService.obtenerPorTrabajadorId(
-                        trabajadorId
-                )
-        );
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(perfilService.obtenerPorTrabajadorId(trabajadorId));
     }
 
     @PutMapping("/mi-perfil")

@@ -1,5 +1,9 @@
 package com.connectaoficios.api.dtos.solicitud;
 
+import com.connectaoficios.api.enums.FormaPagoServicio;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
+
 
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
@@ -33,5 +37,8 @@ public class SolicitudServicioGuardar {
 
     @NotBlank(message = "La descripción del trabajo es obligatoria")
     private String descripcionTrabajo;
+
+    @JsonSetter(nulls = Nulls.FAIL)
+    private FormaPagoServicio formaPago;
 }
 

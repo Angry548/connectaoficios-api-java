@@ -33,6 +33,12 @@ public class Promocion {
     )
     private PlanPromocion plan;
 
+    @Embedded
+    private ImportesPromocion importes;
+
+    @Column(name = "duracion_acordada_dias", updatable = false)
+    private Integer duracionAcordadaDias;
+
     @Column(name = "trabajador_id", nullable = false)
     private Integer trabajadorId;
 

@@ -194,6 +194,10 @@ public class ReporteService implements IReporteService {
                 dto.getServicioId()
         );
 
+        if (dto.getUsuarioReportanteId().equals(dto.getUsuarioReportadoId())) {
+            throw new ReglaNegocioException("No puedes reportar tu propia cuenta");
+        }
+
         Reporte reporte =
                 new Reporte();
 
@@ -236,6 +240,10 @@ public class ReporteService implements IReporteService {
                                                     + dto.getServicioId()
                                     )
                             );
+
+            if (dto.getUsuarioReportanteId().equals(servicio.getPerfilTrabajador().getTrabajadorId())) {
+                throw new ReglaNegocioException("No puedes reportar un servicio propio");
+            }
 
             reporte.setServicio(
                     servicio
@@ -458,7 +466,7 @@ public class ReporteService implements IReporteService {
     ) {
 
         if (tipo == TipoReporte.USUARIO
-                && usuarioReportadoId == null) {
+                && (usuarioReportadoId == null || usuarioReportadoId <= 0)) {
 
             throw new ReglaNegocioException(
                     "Un reporte de tipo USUARIO requiere el usuario reportado"

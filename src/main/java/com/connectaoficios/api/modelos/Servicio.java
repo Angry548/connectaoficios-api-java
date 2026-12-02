@@ -1,18 +1,23 @@
 package com.connectaoficios.api.modelos;
 
 import com.connectaoficios.api.enums.EstadoServicio;
+import com.connectaoficios.api.enums.FormaPagoServicio;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
 
 @Getter
 @Setter
 @Entity
+@DynamicUpdate
 @Table(name = "servicios")
 public class Servicio {
 
@@ -57,6 +62,19 @@ public class Servicio {
     )
     private BigDecimal tarifaMaxima;
 
+    @Column(name = "acepta_efectivo", nullable = false)
+    private boolean aceptaEfectivo = true;
+
+    @Column(name = "acepta_transferencia", nullable = false)
+    private boolean aceptaTransferencia;
+
+    public Set<FormaPagoServicio> formasPagoAceptadas() {
+        Set<FormaPagoServicio> formas = EnumSet.noneOf(FormaPagoServicio.class);
+        if (aceptaEfectivo) formas.add(FormaPagoServicio.EFECTIVO);
+        if (aceptaTransferencia) formas.add(FormaPagoServicio.TRANSFERENCIA);
+        return formas;
+    }
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private EstadoServicio estado = EstadoServicio.ACTIVO;
@@ -73,6 +91,22 @@ public class Servicio {
             inverseForeignKey = @ForeignKey(name = "fk_servicio_zona_cobertura")
     )
     private Set<ZonaCobertura> zonasCobertura = new HashSet<>();
+
+    @JsonIgnore
+    @Column(name = "latitud_cobertura", precision = 9, scale = 6)
+    private BigDecimal latitudCobertura;
+
+    @JsonIgnore
+    @Column(name = "longitud_cobertura", precision = 9, scale = 6)
+    private BigDecimal longitudCobertura;
+
+    @JsonIgnore
+    @Column(name = "radio_cobertura_km")
+    private Integer radioCoberturaKm;
+
+    @JsonIgnore
+    @Column(name = "localidad_cobertura", length = 180)
+    private String localidadCobertura;
 
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
     private LocalDateTime fechaCreacion;

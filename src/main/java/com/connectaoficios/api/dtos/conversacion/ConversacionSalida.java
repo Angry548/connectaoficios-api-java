@@ -10,6 +10,8 @@ import java.time.LocalDateTime;
 public class ConversacionSalida {
 
     private Long id;
+    private Long servicioId;
+    private String servicioTitulo;
     private Long solicitudId;
     private Integer clienteId;
     private Integer trabajadorId;
@@ -17,4 +19,7 @@ public class ConversacionSalida {
     private String trabajadorFotoUrl;
     private LocalDateTime fechaCreacion;
     private Boolean puedeEnviarMensajes;
+    private LocalDateTime ultimaActividad;
+    private com.connectaoficios.api.dtos.mensaje.MensajeSalida ultimoMensaje;
+    private long noLeidos;
 }

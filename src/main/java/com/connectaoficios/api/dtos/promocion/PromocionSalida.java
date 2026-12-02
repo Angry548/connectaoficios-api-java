@@ -18,6 +18,12 @@ public class PromocionSalida {
 
     private String planNombre;
 
+    private Integer duracionAcordadaDias;
+    private java.math.BigDecimal precioBase;
+    private java.math.BigDecimal porcentajeComision;
+    private java.math.BigDecimal importeComision;
+    private java.math.BigDecimal total;
+
     private Integer trabajadorId;
 
     private EstadoPromocion estado;

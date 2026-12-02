@@ -1,6 +1,7 @@
 package com.connectaoficios.api.servicios.interfaces;
 
 import com.connectaoficios.api.dtos.comun.PaginaSalida;
+import com.connectaoficios.api.dtos.servicio.MapaServiciosSalida;
 import com.connectaoficios.api.dtos.servicio.ServicioBusquedaSalida;
 import com.connectaoficios.api.dtos.servicio.ServicioCambiarEstado;
 import com.connectaoficios.api.dtos.servicio.ServicioFiltroDTO;
@@ -66,6 +67,8 @@ public interface IServicioService {
             int pagina,
             int tamanio
     );
+
+    MapaServiciosSalida buscarParaMapa(ServicioFiltroDTO filtro);
 
     List<ServicioBusquedaSalida> buscarParaAutocomplete(
             String texto,

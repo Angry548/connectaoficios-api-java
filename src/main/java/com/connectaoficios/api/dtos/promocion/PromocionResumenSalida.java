@@ -20,4 +20,8 @@ public class PromocionResumenSalida {
     private Integer duracionDias;
 
     private BigDecimal costoTotal;
+
+    private BigDecimal precioBase;
+    private BigDecimal porcentajeComision;
+    private BigDecimal importeComision;
 }

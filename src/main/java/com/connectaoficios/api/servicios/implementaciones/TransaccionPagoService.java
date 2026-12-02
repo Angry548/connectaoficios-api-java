@@ -1,6 +1,8 @@
 package com.connectaoficios.api.servicios.implementaciones;
 
 import com.connectaoficios.api.dtos.comun.PaginaSalida;
+import com.connectaoficios.api.dtos.transaccionpago.IngresosSimulados;
+import com.connectaoficios.api.dtos.transaccionpago.PagoSimuladoConfirmar;
 import com.connectaoficios.api.dtos.transaccionpago.TransaccionPagoAprobar;
 import com.connectaoficios.api.dtos.transaccionpago.TransaccionPagoFiltroDTO;
 import com.connectaoficios.api.dtos.transaccionpago.TransaccionPagoGuardar;
@@ -10,6 +12,7 @@ import com.connectaoficios.api.enums.EstadoTransaccion;
 import com.connectaoficios.api.excepciones.RecursoNoEncontradoException;
 import com.connectaoficios.api.excepciones.ReglaNegocioException;
 import com.connectaoficios.api.modelos.Promocion;
+import com.connectaoficios.api.modelos.ImportesPromocion;
 import com.connectaoficios.api.modelos.TransaccionPago;
 import com.connectaoficios.api.repositorios.IPromocionRepository;
 import com.connectaoficios.api.repositorios.ITransaccionPagoRepository;
@@ -20,6 +23,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -168,6 +172,7 @@ public class TransaccionPagoService implements ITransaccionPagoService {
                                 filtro.getServicioId(),
                                 filtro.getTrabajadorId(),
                                 filtro.getEstado(),
+                                filtro.getMetodo(),
                                 moneda,
                                 referenciaExterna,
                                 filtro.getMontoMinimo(),
@@ -185,103 +190,46 @@ public class TransaccionPagoService implements ITransaccionPagoService {
 
     @Override
     @Transactional
-    public TransaccionPagoSalida guardar(
-            TransaccionPagoGuardar dto,
-            Integer trabajadorId
-    ) {
-        Promocion promocion =
-                promocionRepository
-                        .findById(dto.getPromocionId())
-                        .orElseThrow(() ->
-                                new RecursoNoEncontradoException(
-                                        "No se encontró la promoción con id "
-                                                + dto.getPromocionId()
-                                )
-                        );
+    public TransaccionPagoSalida guardar(TransaccionPagoGuardar dto, Integer trabajadorId) {
+        Promocion promocion = bloquearPromocion(dto.getPromocionId());
+        exigirPropietario(promocion, trabajadorId);
 
-        if (!promocion
-                .getTrabajadorId()
-                .equals(trabajadorId)) {
-
-            throw new ReglaNegocioException(
-                    "La promoción no pertenece al trabajador autenticado"
-            );
+        boolean simulada = Boolean.TRUE.equals(dto.getSimulada());
+        var existente = transaccionPagoRepository.findFirstByPromocion_IdAndEstadoInOrderByIdDesc(
+                promocion.getId(), ESTADOS_BLOQUEAN_NUEVA_TRANSACCION);
+        if (existente.isPresent()) {
+            if (simulada && Boolean.TRUE.equals(existente.get().getSimulada())) {
+                return convertirASalida(existente.get());
+            }
+            throw new ReglaNegocioException("Ya existe una transacción pendiente o aprobada para esta promoción");
+        }
+        if (promocion.getEstado() != EstadoPromocion.PENDIENTE) {
+            throw new ReglaNegocioException("Solo se puede pagar una promoción pendiente");
         }
 
-        if (promocion.getEstado()
-                != EstadoPromocion.PENDIENTE) {
-
-            throw new ReglaNegocioException(
-                    "Solo se puede pagar una promoción en estado PENDIENTE"
-            );
+        var importes = promocion.getImportes();
+        if (simulada && importes == null) {
+            throw new ReglaNegocioException("La promoción anterior no conserva un importe acordado para la simulación");
+        }
+        if (!simulada && importes != null) {
+            throw new ReglaNegocioException("Actualiza la aplicación para iniciar un pago simulado de esta promoción");
+        }
+        BigDecimal monto = simulada ? importes.getTotal() : promocion.getPlan().getPrecio();
+        if (!simulada && (dto.getMonto() == null || dto.getMonto().compareTo(monto) != 0
+                || dto.getMoneda() == null || dto.getMoneda().isBlank())) {
+            throw new ReglaNegocioException("El monto y la moneda de la transacción anterior deben ser válidos");
         }
 
-        if (transaccionPagoRepository
-                .existsByPromocion_IdAndEstadoIn(
-                        dto.getPromocionId(),
-                        ESTADOS_BLOQUEAN_NUEVA_TRANSACCION
-                )) {
-
-            throw new ReglaNegocioException(
-                    "Ya existe una transacción pendiente o aprobada para esta promoción"
-            );
+        TransaccionPago transaccion = new TransaccionPago();
+        transaccion.setPromocion(promocion);
+        transaccion.setTrabajadorId(trabajadorId);
+        transaccion.setMonto(monto);
+        transaccion.setMoneda(simulada ? "USD" : dto.getMoneda().trim().toUpperCase(Locale.ROOT));
+        if (simulada) {
+            transaccion.setSimulada(true);
+            transaccion.setImportes(new ImportesPromocion(importes));
         }
-
-        BigDecimal precioEsperado =
-                promocion
-                        .getPlan()
-                        .getPrecio();
-
-        if (dto.getMonto()
-                .compareTo(precioEsperado) != 0) {
-
-            throw new ReglaNegocioException(
-                    "El monto de la transacción no coincide con el precio del plan"
-            );
-        }
-
-        String moneda =
-                dto.getMoneda()
-                        .trim()
-                        .toUpperCase(Locale.ROOT);
-
-        if (moneda.isBlank()) {
-            throw new ReglaNegocioException(
-                    "La moneda no puede estar vacía"
-            );
-        }
-
-        TransaccionPago transaccion =
-                new TransaccionPago();
-
-        transaccion.setPromocion(
-                promocion
-        );
-
-        transaccion.setTrabajadorId(
-                trabajadorId
-        );
-
-        transaccion.setMonto(
-                precioEsperado
-        );
-
-        transaccion.setMoneda(
-                moneda
-        );
-
-        transaccion.setEstado(
-                EstadoTransaccion.PENDIENTE
-        );
-
-        TransaccionPago guardada =
-                transaccionPagoRepository.save(
-                        transaccion
-                );
-
-        return convertirASalida(
-                guardada
-        );
+        return convertirASalida(transaccionPagoRepository.save(transaccion));
     }
 
     @Override
@@ -291,7 +239,12 @@ public class TransaccionPagoService implements ITransaccionPagoService {
             TransaccionPagoAprobar dto
     ) {
         TransaccionPago transaccion =
-                buscarPorIdOLanzar(id);
+                bloquearTransaccion(id);
+
+        if (Boolean.TRUE.equals(transaccion.getSimulada())) {
+            throw new ReglaNegocioException("Utiliza el flujo de pago simulado para resolver este intento");
+        }
+
 
         if (transaccion.getEstado()
                 != EstadoTransaccion.PENDIENTE) {
@@ -327,69 +280,66 @@ public class TransaccionPagoService implements ITransaccionPagoService {
 
     @Override
     @Transactional
-    public TransaccionPagoSalida procesarPagoSimulado(
-            Long id,
-            Integer trabajadorId
-    ) {
-        TransaccionPago transaccion =
-                buscarPorIdOLanzar(id);
+    public TransaccionPagoSalida procesarPagoSimulado(Long id, Integer trabajadorId, PagoSimuladoConfirmar confirmacion) {
+        TransaccionPago transaccion = bloquearTransaccion(id);
+        Promocion promocion = transaccion.getPromocion();
+        exigirPropietario(promocion, trabajadorId);
 
-        if (!transaccion
-                .getTrabajadorId()
-                .equals(trabajadorId)) {
-
-            throw new ReglaNegocioException(
-                    "La transacción no pertenece al trabajador autenticado"
-            );
+        if (!Boolean.TRUE.equals(transaccion.getSimulada())) {
+            throw new ReglaNegocioException("La transacción no fue creada como simulación");
+        }
+        if (transaccion.getEstado() == EstadoTransaccion.APROBADA
+                || transaccion.getEstado() == EstadoTransaccion.RECHAZADA) {
+            return convertirASalida(transaccion);
+        }
+        if (transaccion.getEstado() != EstadoTransaccion.PENDIENTE || promocion.getEstado() != EstadoPromocion.PENDIENTE) {
+            throw new ReglaNegocioException("La promoción y el intento deben estar pendientes de pago");
         }
 
-        if (transaccion.getEstado()
-                != EstadoTransaccion.PENDIENTE) {
-
-            throw new ReglaNegocioException(
-                    "Solo se puede procesar una transacción en estado PENDIENTE"
-            );
+        transaccion.setMetodoSimulado(confirmacion.metodo());
+        transaccion.setFecha(LocalDateTime.now());
+        transaccion.setReferenciaExterna("SIM-" + UUID.randomUUID());
+        if (Boolean.TRUE.equals(confirmacion.aprobado())) {
+            transaccion.setEstado(EstadoTransaccion.APROBADA);
+            promocionService.activar(promocion.getId());
+        } else {
+            transaccion.setEstado(EstadoTransaccion.RECHAZADA);
         }
+        return convertirASalida(transaccion);
+    }
 
-        Promocion promocion =
-                transaccion.getPromocion();
+    @Override
+    @Transactional(readOnly = true)
+    public IngresosSimulados ingresosSimulados() {
+        var meses = transaccionPagoRepository.ingresosPorMes();
+        var ahora = LocalDateTime.now();
+        return new IngresosSimulados(
+                meses.stream().map(IngresosSimulados.Periodo::ventas).reduce(BigDecimal.ZERO, BigDecimal::add),
+                meses.stream().map(IngresosSimulados.Periodo::comisiones).reduce(BigDecimal.ZERO, BigDecimal::add),
+                meses.stream().map(IngresosSimulados.Periodo::total).reduce(BigDecimal.ZERO, BigDecimal::add),
+                meses.stream().mapToLong(IngresosSimulados.Periodo::aprobadas).sum(),
+                transaccionPagoRepository.countBySimuladaTrueAndEstado(EstadoTransaccion.PENDIENTE),
+                promocionRepository.countByEstadoAndFechaInicioLessThanEqualAndFechaFinAfter(EstadoPromocion.ACTIVA, ahora, ahora),
+                meses);
+    }
 
-        if (promocion.getEstado()
-                != EstadoPromocion.PENDIENTE) {
+    private Promocion bloquearPromocion(Long id) {
+        return promocionRepository.bloquearPorId(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la promoción"));
+    }
 
-            throw new ReglaNegocioException(
-                    "La promoción ya no se encuentra pendiente de pago"
-            );
+    private TransaccionPago bloquearTransaccion(Long id) {
+        Long promocionId = transaccionPagoRepository.obtenerPromocionId(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la transacción"));
+        bloquearPromocion(promocionId);
+        return transaccionPagoRepository.bloquearPorId(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("No se encontró la transacción"));
+    }
+
+    private void exigirPropietario(Promocion promocion, Integer trabajadorId) {
+        if (!promocion.getTrabajadorId().equals(trabajadorId)) {
+            throw new AccessDeniedException("La promoción no pertenece al trabajador autenticado");
         }
-
-        String referencia =
-                "SIM-"
-                        + UUID.randomUUID()
-                        .toString()
-                        .replace("-", "")
-                        .substring(0, 16)
-                        .toUpperCase(Locale.ROOT);
-
-        transaccion.setEstado(
-                EstadoTransaccion.APROBADA
-        );
-
-        transaccion.setReferenciaExterna(
-                referencia
-        );
-
-        TransaccionPago actualizada =
-                transaccionPagoRepository.save(
-                        transaccion
-                );
-
-        promocionService.activar(
-                promocion.getId()
-        );
-
-        return convertirASalida(
-                actualizada
-        );
     }
 
     @Override
@@ -398,7 +348,12 @@ public class TransaccionPagoService implements ITransaccionPagoService {
             Long id
     ) {
         TransaccionPago transaccion =
-                buscarPorIdOLanzar(id);
+                bloquearTransaccion(id);
+
+        if (Boolean.TRUE.equals(transaccion.getSimulada())) {
+            throw new ReglaNegocioException("Utiliza el flujo de pago simulado para resolver este intento");
+        }
+
 
         if (transaccion.getEstado()
                 != EstadoTransaccion.PENDIENTE) {
@@ -435,7 +390,7 @@ public class TransaccionPagoService implements ITransaccionPagoService {
             Integer trabajadorId
     ) {
         TransaccionPago transaccion =
-                buscarPorIdOLanzar(id);
+                bloquearTransaccion(id);
 
         if (!transaccion
                 .getTrabajadorId()
@@ -628,6 +583,16 @@ public class TransaccionPagoService implements ITransaccionPagoService {
                 transaccion.getFecha()
         );
 
+        salida.setPlanNombre(transaccion.getPromocion().getPlan().getNombre());
+        salida.setServicioTitulo(transaccion.getPromocion().getServicio().getTitulo());
+        salida.setSimulada(transaccion.getSimulada());
+        salida.setMetodoSimulado(transaccion.getMetodoSimulado());
+        var importes = transaccion.getImportes();
+        if (importes != null) {
+            salida.setPrecioBase(importes.getPrecioBase());
+            salida.setPorcentajeComision(importes.getPorcentajeComision());
+            salida.setImporteComision(importes.getImporteComision());
+        }
         return salida;
     }
 }
