@@ -52,6 +52,7 @@ class MensajeServiceTest {
                         chatTiempoRealService
                 );
 
+        lenient().when(mensajeRepository.contarVisible(anyLong(), anyInt())).thenReturn(1L);
         solicitud = new SolicitudServicio();
         solicitud.setId(1L);
         solicitud.setClienteId(10);
@@ -63,6 +64,7 @@ class MensajeServiceTest {
         conversacion = new Conversacion();
         conversacion.setId(1L);
         conversacion.setSolicitud(solicitud);
+        lenient().when(conversacionRepository.bloquearPorId(1L)).thenReturn(Optional.of(conversacion));
     }
 
     @Test
@@ -149,7 +151,7 @@ class MensajeServiceTest {
     }
 
     @Test
-    void guardar_debeBloquearEnvioCuandoSolicitudCompletada() {
+    void guardar_debePermitirEnvioCuandoSolicitudCompletada() {
 
         solicitud.setEstado(
                 EstadoSolicitud.COMPLETADA
@@ -165,22 +167,27 @@ class MensajeServiceTest {
                 conversacionRepository.findById(1L)
         ).thenReturn(Optional.of(conversacion));
 
-        assertThrows(
-                ReglaNegocioException.class,
-                () -> mensajeService.guardar(
-                        dto,
-                        10
-                )
-        );
+        when(mensajeRepository.save(any(Mensaje.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        verify(
-                mensajeRepository,
-                never()
-        ).save(any());
+        MensajeSalida resultado = mensajeService.guardar(dto, 10);
 
-        verifyNoInteractions(
-                chatTiempoRealService
-        );
+        assertEquals("Mensaje", resultado.getContenido());
+        verify(mensajeRepository).save(any(Mensaje.class));
+        verify(chatTiempoRealService).publicarMensaje(any(MensajeSalida.class));
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.EnumSource(EstadoSolicitud.class)
+    void guardar_permiteTodosLosEstadosParaParticipantes(EstadoSolicitud estado) {
+        solicitud.setEstado(estado);
+        MensajeGuardar dto = new MensajeGuardar();
+        dto.setConversacionId(1L);
+        dto.setContenido("Mensaje");
+        when(conversacionRepository.findById(1L)).thenReturn(Optional.of(conversacion));
+        when(mensajeRepository.save(any(Mensaje.class))).thenAnswer(i -> i.getArgument(0));
+        assertEquals("Mensaje", mensajeService.guardar(dto, 20).getContenido());
+        verify(chatTiempoRealService).publicarMensaje(any(MensajeSalida.class));
     }
 
     @Test
@@ -206,7 +213,7 @@ class MensajeServiceTest {
 
         when(
                 mensajeRepository
-                        .findByConversacionIdOrderByFechaEnvioAsc(1L)
+                        .visibles(1L, 10)
         ).thenReturn(
                 List.of(
                         mensajeUno,
@@ -246,7 +253,7 @@ class MensajeServiceTest {
 
         when(
                 mensajeRepository
-                        .findByConversacionIdOrderByFechaEnvioAsc(1L)
+                        .visibles(1L, 10)
         ).thenReturn(List.of());
 
         List<MensajeSalida> resultado =
@@ -337,4 +344,46 @@ class MensajeServiceTest {
     }
  @Test void lecturaIdempotente(){var m=new Mensaje();m.setId(1L);m.setConversacion(conversacion);m.setRemitenteId(20);when(mensajeRepository.findById(1L)).thenReturn(Optional.of(m));mensajeService.marcarComoLeido(1L,10);mensajeService.marcarComoLeido(1L,10);verify(mensajeRepository,times(1)).save(m);}
  @Test void lecturaPorAjenoDenegada(){var m=new Mensaje();m.setId(1L);m.setConversacion(conversacion);m.setRemitenteId(20);when(mensajeRepository.findById(1L)).thenReturn(Optional.of(m));assertThrows(ReglaNegocioException.class,()->mensajeService.marcarComoLeido(1L,99));verify(mensajeRepository,never()).save(any());}
+    @Test
+    void publicacionOcurreSoloDespuesDelCommit() {
+        var dto = new MensajeGuardar();
+        dto.setConversacionId(1L);
+        dto.setContenido("Hola");
+        when(conversacionRepository.findById(1L)).thenReturn(Optional.of(conversacion));
+        when(mensajeRepository.save(any(Mensaje.class))).thenAnswer(inv -> inv.getArgument(0));
+        org.springframework.transaction.support.TransactionSynchronizationManager.initSynchronization();
+        try {
+            mensajeService.guardar(dto, 10);
+            verifyNoInteractions(chatTiempoRealService);
+            var callbacks = org.springframework.transaction.support.TransactionSynchronizationManager.getSynchronizations();
+            assertEquals(1, callbacks.size());
+            callbacks.forEach(org.springframework.transaction.support.TransactionSynchronization::afterCommit);
+            verify(chatTiempoRealService, times(1)).publicarMensaje(any(MensajeSalida.class));
+        } finally {
+            org.springframework.transaction.support.TransactionSynchronizationManager.clearSynchronization();
+        }
+    }
+
+    @Test
+    void mensajeHistoricoSinTipoSeExponeComoTexto() {
+        Mensaje historico = crearMensaje(1L, 20, "Anterior");
+        historico.setTipo(null);
+        when(conversacionRepository.findById(1L)).thenReturn(Optional.of(conversacion));
+        when(mensajeRepository.visibles(1L, 10)).thenReturn(List.of(historico));
+        assertEquals(com.connectaoficios.api.enums.TipoMensaje.TEXT,
+                mensajeService.obtenerPorConversacion(1L, 10).get(0).getTipo());
+    }
+    @Test
+    void rollbackNoPublica() {
+        var dto = new MensajeGuardar(); dto.setConversacionId(1L); dto.setContenido("Hola");
+        when(conversacionRepository.findById(1L)).thenReturn(Optional.of(conversacion));
+        when(mensajeRepository.save(any(Mensaje.class))).thenAnswer(inv -> inv.getArgument(0));
+        org.springframework.transaction.support.TransactionSynchronizationManager.initSynchronization();
+        try {
+            mensajeService.guardar(dto, 10);
+            org.springframework.transaction.support.TransactionSynchronizationManager.getSynchronizations().forEach(
+                callback -> callback.afterCompletion(org.springframework.transaction.support.TransactionSynchronization.STATUS_ROLLED_BACK));
+            verifyNoInteractions(chatTiempoRealService);
+        } finally { org.springframework.transaction.support.TransactionSynchronizationManager.clearSynchronization(); }
+    }
 }

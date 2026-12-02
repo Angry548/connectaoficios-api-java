@@ -172,6 +172,9 @@ public class PlanPromocionService
                 dto.getPrecio()
         );
 
+        if (dto.getPorcentajeComision() != null) plan.setPorcentajeComision(dto.getPorcentajeComision());
+        validarTotal(plan);
+
         plan.setActivo(
                 true
         );
@@ -248,6 +251,9 @@ public class PlanPromocionService
                     dto.getPrecio()
             );
         }
+
+        if (dto.getPorcentajeComision() != null) plan.setPorcentajeComision(dto.getPorcentajeComision());
+        validarTotal(plan);
 
         PlanPromocion actualizado =
                 planPromocionRepository.save(
@@ -463,6 +469,12 @@ public class PlanPromocionService
                 : textoLimpio;
     }
 
+    private void validarTotal(PlanPromocion plan) {
+        if (plan.calcularImportes().getTotal().compareTo(new BigDecimal("99999999.99")) > 0) {
+            throw new ReglaNegocioException("El total supera el importe máximo permitido");
+        }
+    }
+
     private PlanPromocionSalida convertirASalida(
             PlanPromocion plan
     ) {
@@ -489,6 +501,10 @@ public class PlanPromocionService
         salida.setPrecio(
                 plan.getPrecio()
         );
+        var importes = plan.calcularImportes();
+        salida.setPorcentajeComision(importes.getPorcentajeComision());
+        salida.setImporteComision(importes.getImporteComision());
+        salida.setTotal(importes.getTotal());
 
         salida.setActivo(
                 plan.getActivo()

@@ -1,5 +1,9 @@
 package com.connectaoficios.api.dtos.servicio;
 
+import com.connectaoficios.api.enums.FormaPagoServicio;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
+
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -25,6 +29,9 @@ public class ServicioModificar {
 
     @DecimalMin(value = "0.0", message = "La tarifa máxima no puede ser negativa")
     private BigDecimal tarifaMaxima;
+
+    @JsonSetter(nulls = Nulls.FAIL, contentNulls = Nulls.FAIL)
+    private Set<FormaPagoServicio> formasPagoAceptadas;
 
     private Set<Long> zonasCoberturaIds;
 }

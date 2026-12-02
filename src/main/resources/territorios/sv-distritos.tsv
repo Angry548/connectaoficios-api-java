@@ -1,0 +1,263 @@
+codigo	departamento	municipio	distrito
+010101	Ahuachapán	Ahuachapán Centro	Ahuachapán
+010102	Ahuachapán	Ahuachapán Centro	Apaneca
+010104	Ahuachapán	Ahuachapán Centro	Concepción de Ataco
+010111	Ahuachapán	Ahuachapán Centro	Tacuba
+010203	Ahuachapán	Ahuachapán Norte	Atiquizaya
+010205	Ahuachapán	Ahuachapán Norte	El Refugio
+010209	Ahuachapán	Ahuachapán Norte	San Lorenzo
+010212	Ahuachapán	Ahuachapán Norte	Turín
+010306	Ahuachapán	Ahuachapán Sur	Guaymango
+010307	Ahuachapán	Ahuachapán Sur	Jujutla
+010308	Ahuachapán	Ahuachapán Sur	San Francisco Menéndez
+010310	Ahuachapán	Ahuachapán Sur	San Pedro Puxtla
+020110	Santa Ana	Santa Ana Centro	Santa Ana
+020202	Santa Ana	Santa Ana Este	Coatepeque
+020204	Santa Ana	Santa Ana Este	El Congo
+020306	Santa Ana	Santa Ana Norte	Masahuat
+020307	Santa Ana	Santa Ana Norte	Metapán
+020311	Santa Ana	Santa Ana Norte	Santa Rosa Guachipilín
+020313	Santa Ana	Santa Ana Norte	Texistepeque
+020401	Santa Ana	Santa Ana Oeste	Candelaria de La Frontera
+020403	Santa Ana	Santa Ana Oeste	Chalchuapa
+020405	Santa Ana	Santa Ana Oeste	El Porvenir
+020408	Santa Ana	Santa Ana Oeste	San Antonio Pajonal
+020409	Santa Ana	Santa Ana Oeste	San Sebastián Salitrillo
+020412	Santa Ana	Santa Ana Oeste	Santiago de La Frontera
+030109	Sonsonate	Sonsonate Centro	Nahulingo
+030111	Sonsonate	Sonsonate Centro	San Antonio del Monte
+030114	Sonsonate	Sonsonate Centro	Santo Domingo de Guzmán
+030115	Sonsonate	Sonsonate Centro	Sonsonate
+030116	Sonsonate	Sonsonate Centro	Sonzacate
+030202	Sonsonate	Sonsonate Este	Armenia
+030203	Sonsonate	Sonsonate Este	Caluco
+030204	Sonsonate	Sonsonate Este	Cuisnahuat
+030205	Sonsonate	Sonsonate Este	Santa Isabel Ishuatán
+030206	Sonsonate	Sonsonate Este	Izalco
+030212	Sonsonate	Sonsonate Este	San Julián
+030307	Sonsonate	Sonsonate Norte	Juayúa
+030308	Sonsonate	Sonsonate Norte	Nahuizalco
+030310	Sonsonate	Sonsonate Norte	Salcoatitán
+030313	Sonsonate	Sonsonate Norte	Santa Catarina Masahuat
+030401	Sonsonate	Sonsonate Oeste	Acajutla
+040101	Chalatenango	Chalatenango Centro	Agua Caliente
+040108	Chalatenango	Chalatenango Centro	Dulce Nombre de María
+040110	Chalatenango	Chalatenango Centro	El Paraíso
+040113	Chalatenango	Chalatenango Centro	La Reina
+040116	Chalatenango	Chalatenango Centro	Nueva Concepción
+040122	Chalatenango	Chalatenango Centro	San Fernando
+040124	Chalatenango	Chalatenango Centro	San Francisco Morazán
+040131	Chalatenango	Chalatenango Centro	San Rafael
+040132	Chalatenango	Chalatenango Centro	Santa Rita
+040133	Chalatenango	Chalatenango Centro	Tejutla
+040204	Chalatenango	Chalatenango Norte	Citalá
+040212	Chalatenango	Chalatenango Norte	La Palma
+040225	Chalatenango	Chalatenango Norte	San Ignacio
+040302	Chalatenango	Chalatenango Sur	Arcatao
+040303	Chalatenango	Chalatenango Sur	Azacualpa
+040305	Chalatenango	Chalatenango Sur	Comalapa
+040306	Chalatenango	Chalatenango Sur	Concepción Quezaltepeque
+040307	Chalatenango	Chalatenango Sur	Chalatenango
+040309	Chalatenango	Chalatenango Sur	El Carrizal
+040311	Chalatenango	Chalatenango Sur	La Laguna
+040314	Chalatenango	Chalatenango Sur	Las Vueltas
+040315	Chalatenango	Chalatenango Sur	Nombre de Jesús
+040317	Chalatenango	Chalatenango Sur	Nueva Trinidad
+040318	Chalatenango	Chalatenango Sur	Ojos de Agua
+040319	Chalatenango	Chalatenango Sur	Potonico
+040320	Chalatenango	Chalatenango Sur	San Antonio de La Cruz
+040321	Chalatenango	Chalatenango Sur	San Antonio Los Ranchos
+040323	Chalatenango	Chalatenango Sur	San Francisco Lempa
+040326	Chalatenango	Chalatenango Sur	San Isidro Labrador
+040327	Chalatenango	Chalatenango Sur	Cancasque
+040328	Chalatenango	Chalatenango Sur	Las Flores
+040329	Chalatenango	Chalatenango Sur	San Luis del Carmen
+040330	Chalatenango	Chalatenango Sur	San Miguel de Mercedes
+050102	La Libertad	La Libertad Centro	Ciudad Arce
+050115	La Libertad	La Libertad Centro	San Juan Opico
+050205	La Libertad	La Libertad Costa	Chiltiupán
+050208	La Libertad	La Libertad Costa	Jicalapa
+050209	La Libertad	La Libertad Costa	La Libertad
+050218	La Libertad	La Libertad Costa	Tamanique
+050220	La Libertad	La Libertad Costa	Teotepeque
+050301	La Libertad	La Libertad Este	Antiguo Cuscatlán
+050306	La Libertad	La Libertad Este	Huizúcar
+050310	La Libertad	La Libertad Este	Nuevo Cuscatlán
+050314	La Libertad	La Libertad Este	San José Villanueva
+050322	La Libertad	La Libertad Este	Zaragoza
+050412	La Libertad	La Libertad Norte	Quezaltepeque
+050416	La Libertad	La Libertad Norte	San Matías
+050417	La Libertad	La Libertad Norte	San Pablo Tacachico
+050503	La Libertad	La Libertad Oeste	Colón
+050507	La Libertad	La Libertad Oeste	Jayaque
+050513	La Libertad	La Libertad Oeste	Sacacoyo
+050519	La Libertad	La Libertad Oeste	Talnique
+050521	La Libertad	La Libertad Oeste	Tepecoyo
+050604	La Libertad	La Libertad Sur	Comasagua
+050611	La Libertad	La Libertad Sur	Santa Tecla
+060103	San Salvador	San Salvador Centro	Ayutuxtepeque
+060104	San Salvador	San Salvador Centro	Cuscatancingo
+060108	San Salvador	San Salvador Centro	Mejicanos
+060114	San Salvador	San Salvador Centro	San Salvador
+060119	San Salvador	San Salvador Centro	Ciudad Delgado
+060207	San Salvador	San Salvador Este	Ilopango
+060213	San Salvador	San Salvador Este	San Martín
+060217	San Salvador	San Salvador Este	Soyapango
+060218	San Salvador	San Salvador Este	Tonacatepeque
+060301	San Salvador	San Salvador Norte	Aguilares
+060305	San Salvador	San Salvador Norte	El Paisnal
+060306	San Salvador	San Salvador Norte	Guazapa
+060402	San Salvador	San Salvador Oeste	Apopa
+060409	San Salvador	San Salvador Oeste	Nejapa
+060510	San Salvador	San Salvador Sur	Panchimalco
+060511	San Salvador	San Salvador Sur	Rosario de Mora
+060512	San Salvador	San Salvador Sur	San Marcos
+060515	San Salvador	San Salvador Sur	Santiago Texacuangos
+060516	San Salvador	San Salvador Sur	Santo Tomás
+070106	Cuscatlán	Cuscatlán Norte	Oratorio de Concepción
+070107	Cuscatlán	Cuscatlán Norte	San Bartolomé Perulapía
+070109	Cuscatlán	Cuscatlán Norte	San José Guayabal
+070110	Cuscatlán	Cuscatlán Norte	San Pedro Perulapán
+070115	Cuscatlán	Cuscatlán Norte	Suchitoto
+070201	Cuscatlán	Cuscatlán Sur	Candelaria
+070202	Cuscatlán	Cuscatlán Sur	Cojutepeque
+070203	Cuscatlán	Cuscatlán Sur	El Carmen
+070204	Cuscatlán	Cuscatlán Sur	El Rosario
+070205	Cuscatlán	Cuscatlán Sur	Monte San Juan
+070208	Cuscatlán	Cuscatlán Sur	San Cristobal
+070211	Cuscatlán	Cuscatlán Sur	San Rafael Cedros
+070212	Cuscatlán	Cuscatlán Sur	San Ramón
+070213	Cuscatlán	Cuscatlán Sur	Santa Cruz Analquito
+070214	Cuscatlán	Cuscatlán Sur	Santa Cruz Michapa
+070216	Cuscatlán	Cuscatlán Sur	Tenancingo
+080102	La Paz	La Paz Centro	El Rosario
+080103	La Paz	La Paz Centro	Jerusalén
+080104	La Paz	La Paz Centro	Mercedes La Ceiba
+080106	La Paz	La Paz Centro	Paraíso de Osorio
+080107	La Paz	La Paz Centro	San Antonio Masahuat
+080108	La Paz	La Paz Centro	San Emigdio
+080112	La Paz	La Paz Centro	San Juan Tepezontes
+080114	La Paz	La Paz Centro	San Miguel Tepezontes
+080116	La Paz	La Paz Centro	San Pedro Nonualco
+080118	La Paz	La Paz Centro	Santa María Ostuma
+080119	La Paz	La Paz Centro	Santiago Nonualco
+080122	La Paz	La Paz Centro	San Luis La Herradura
+080210	La Paz	La Paz Este	San Juan Nonualco
+080217	La Paz	La Paz Este	San Rafael Obrajuelo
+080221	La Paz	La Paz Este	Zacatecoluca
+080301	La Paz	La Paz Oeste	Cuyultitán
+080305	La Paz	La Paz Oeste	Olocuilta
+080309	La Paz	La Paz Oeste	San Francisco Chinameca
+080311	La Paz	La Paz Oeste	San Juan Talpa
+080313	La Paz	La Paz Oeste	San Luis Talpa
+080315	La Paz	La Paz Oeste	San Pedro Masahuat
+080320	La Paz	La Paz Oeste	Tapalhuaca
+090102	Cabañas	Cabañas Este	Guacotecti
+090105	Cabañas	Cabañas Este	San Isidro
+090106	Cabañas	Cabañas Este	Sensuntepeque
+090108	Cabañas	Cabañas Este	Victoria
+090109	Cabañas	Cabañas Este	Villa Dolores
+090201	Cabañas	Cabañas Oeste	Cinquera
+090203	Cabañas	Cabañas Oeste	Ilobasco
+090204	Cabañas	Cabañas Oeste	Jutiapa
+090207	Cabañas	Cabañas Oeste	Tejutepeque
+100101	San Vicente	San Vicente Norte	Apastepeque
+100104	San Vicente	San Vicente Norte	Santa Clara
+100105	San Vicente	San Vicente Norte	Santo Domingo
+100106	San Vicente	San Vicente Norte	San Esteban Catarina
+100107	San Vicente	San Vicente Norte	San Ildefonso
+100108	San Vicente	San Vicente Norte	San Lorenzo
+100109	San Vicente	San Vicente Norte	San Sebastián
+100202	San Vicente	San Vicente Sur	Guadalupe
+100203	San Vicente	San Vicente Sur	San Cayetano Istepeque
+100210	San Vicente	San Vicente Sur	San Vicente
+100211	San Vicente	San Vicente Sur	Tecoluca
+100212	San Vicente	San Vicente Sur	Tepetitán
+100213	San Vicente	San Vicente Sur	Verapaz
+110103	Usulután	Usulután Este	California
+110104	Usulután	Usulután Este	Concepción Batres
+110106	Usulután	Usulután Este	Ereguayquín
+110110	Usulután	Usulután Este	Jucuarán
+110113	Usulután	Usulután Este	Ozatlán
+110117	Usulután	Usulután Este	San Dionisio
+110118	Usulután	Usulután Este	Santa Elena
+110120	Usulután	Usulután Este	Santa María
+110122	Usulután	Usulután Este	Tecapán
+110123	Usulután	Usulután Este	Usulután
+110201	Usulután	Usulután Norte	Alegría
+110202	Usulután	Usulután Norte	Berlín
+110205	Usulután	Usulután Norte	El Triunfo
+110207	Usulután	Usulután Norte	Estanzuelas
+110209	Usulután	Usulután Norte	Jucuapa
+110211	Usulután	Usulután Norte	Mercedes Umaña
+110212	Usulután	Usulután Norte	Nueva Granada
+110216	Usulután	Usulután Norte	San Buena Ventura
+110221	Usulután	Usulután Norte	Santiago de María
+110308	Usulután	Usulután Oeste	Jiquilisco
+110314	Usulután	Usulután Oeste	Puerto El Triunfo
+110315	Usulután	Usulután Oeste	San Agustín
+110319	Usulután	Usulután Oeste	San Francisco Javier
+120103	San Miguel	San Miguel Centro	Comacarán
+120106	San Miguel	San Miguel Centro	Chirilagua
+120109	San Miguel	San Miguel Centro	Moncagua
+120112	San Miguel	San Miguel Centro	Quelepa
+120117	San Miguel	San Miguel Centro	San Miguel
+120120	San Miguel	San Miguel Centro	Uluazapa
+120201	San Miguel	San Miguel Norte	Carolina
+120202	San Miguel	San Miguel Norte	Ciudad Barrios
+120204	San Miguel	San Miguel Norte	Chapeltique
+120211	San Miguel	San Miguel Norte	Nuevo Edén de San Juan
+120213	San Miguel	San Miguel Norte	San Antonio
+120214	San Miguel	San Miguel Norte	San Gerardo
+120216	San Miguel	San Miguel Norte	San Luis de La Reina
+120219	San Miguel	San Miguel Norte	Sesori
+120305	San Miguel	San Miguel Oeste	Chinameca
+120307	San Miguel	San Miguel Oeste	El Tránsito
+120308	San Miguel	San Miguel Oeste	Lolotique
+120310	San Miguel	San Miguel Oeste	Nueva Guadalupe
+120315	San Miguel	San Miguel Oeste	San Jorge
+120318	San Miguel	San Miguel Oeste	San Rafael Oriente
+130101	Morazán	Morazán Norte	Arambala
+130102	Morazán	Morazán Norte	Cacaopera
+130103	Morazán	Morazán Norte	Corinto
+130107	Morazán	Morazán Norte	El Rosario
+130110	Morazán	Morazán Norte	Joateca
+130111	Morazán	Morazán Norte	Jocoaitique
+130114	Morazán	Morazán Norte	Meanguera
+130116	Morazán	Morazán Norte	Perquín
+130118	Morazán	Morazán Norte	San Fernando
+130120	Morazán	Morazán Norte	San Isidro
+130124	Morazán	Morazán Norte	Torola
+130204	Morazán	Morazán Sur	Chilanga
+130205	Morazán	Morazán Sur	Delicias de Concepción
+130206	Morazán	Morazán Sur	El Divisadero
+130208	Morazán	Morazán Sur	Gualococti
+130209	Morazán	Morazán Sur	Guatajiagua
+130212	Morazán	Morazán Sur	Jocoro
+130213	Morazán	Morazán Sur	Lolotiquillo
+130215	Morazán	Morazán Sur	Osicala
+130217	Morazán	Morazán Sur	San Carlos
+130219	Morazán	Morazán Sur	San Francisco Gotera
+130221	Morazán	Morazán Sur	San Simón
+130222	Morazán	Morazán Sur	Sensembra
+130223	Morazán	Morazán Sur	Sociedad
+130225	Morazán	Morazán Sur	Yamabal
+130226	Morazán	Morazán Sur	Yoloaiquín
+140101	La Unión	La Unión Norte	Anamorós
+140102	La Unión	La Unión Norte	Bolívar
+140103	La Unión	La Unión Norte	Concepción de Oriente
+140106	La Unión	La Unión Norte	El Sauce
+140109	La Unión	La Unión Norte	Lislique
+140111	La Unión	La Unión Norte	Nueva Esparta
+140112	La Unión	La Unión Norte	Pasaquina
+140113	La Unión	La Unión Norte	Polorós
+140115	La Unión	La Unión Norte	San José
+140116	La Unión	La Unión Norte	Santa Rosa de Lima
+140204	La Unión	La Unión Sur	Conchagua
+140205	La Unión	La Unión Sur	El Carmen
+140207	La Unión	La Unión Sur	Intipucá
+140208	La Unión	La Unión Sur	La Unión
+140210	La Unión	La Unión Sur	Meanguera del Golfo
+140214	La Unión	La Unión Sur	San Alejo
+140217	La Unión	La Unión Sur	Yayantique
+140218	La Unión	La Unión Sur	Yucuaiquín

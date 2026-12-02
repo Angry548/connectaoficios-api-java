@@ -6,6 +6,7 @@ import com.connectaoficios.api.dtos.zona.ZonaCoberturaFiltroDTO;
 import com.connectaoficios.api.dtos.zona.ZonaCoberturaGuardar;
 import com.connectaoficios.api.dtos.zona.ZonaCoberturaModificar;
 import com.connectaoficios.api.dtos.zona.ZonaCoberturaSalida;
+import com.connectaoficios.api.geografia.TerritorioSalvador;
 import com.connectaoficios.api.servicios.interfaces.IZonaCoberturaService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -29,7 +30,7 @@ public class ZonaCoberturaController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'ADMINISTRADORPRINCIPAL')")
+    @PreAuthorize("hasRole('ADMINISTRADORPRINCIPAL')")
     public ResponseEntity<ZonaCoberturaSalida> guardar(
             @Valid @RequestBody ZonaCoberturaGuardar zonaGuardar
     ) {
@@ -66,6 +67,12 @@ public class ZonaCoberturaController {
         return ResponseEntity.ok(
                 zonas
         );
+    }
+
+    @GetMapping("/territorios")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<TerritorioSalvador.Catalogo> listarTerritorios() {
+        return ResponseEntity.ok(TerritorioSalvador.catalogo(zonaCoberturaService.listarActivas()));
     }
 
     @GetMapping("/paginadas")
@@ -178,7 +185,7 @@ public class ZonaCoberturaController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'ADMINISTRADORPRINCIPAL')")
+    @PreAuthorize("hasRole('ADMINISTRADORPRINCIPAL')")
     public ResponseEntity<ZonaCoberturaSalida> modificar(
             @PathVariable Long id,
             @Valid @RequestBody ZonaCoberturaModificar zonaModificar
@@ -196,7 +203,7 @@ public class ZonaCoberturaController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'ADMINISTRADORPRINCIPAL')")
+    @PreAuthorize("hasRole('ADMINISTRADORPRINCIPAL')")
     public ResponseEntity<Void> eliminar(
             @PathVariable Long id
     ) {
@@ -208,5 +215,11 @@ public class ZonaCoberturaController {
         return ResponseEntity
                 .noContent()
                 .build();
+    }
+
+    @PatchMapping("/{id}/activar")
+    @PreAuthorize("hasRole('ADMINISTRADORPRINCIPAL')")
+    public ResponseEntity<ZonaCoberturaSalida> activar(@PathVariable Long id) {
+        return ResponseEntity.ok(zonaCoberturaService.activar(id));
     }
 }

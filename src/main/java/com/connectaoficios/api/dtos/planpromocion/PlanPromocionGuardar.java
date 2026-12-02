@@ -23,5 +23,11 @@ public class PlanPromocionGuardar {
 
     @NotNull(message = "El precio es obligatorio")
     @DecimalMin(value = "0.0", inclusive = false, message = "El precio debe ser mayor a 0")
+    @Digits(integer = 8, fraction = 2)
     private BigDecimal precio;
+
+    @DecimalMin("0")
+    @DecimalMax("100")
+    @Digits(integer = 3, fraction = 2)
+    private BigDecimal porcentajeComision;
 }
